@@ -1,0 +1,43 @@
+[package]
+name = "process-simulator"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "AI-powered business process simulator using a local Ollama LLM"
+
+[lib]
+name = "process_simulator"
+path = "src/lib.rs"
+
+[[bin]]
+name = "process-simulator"
+path = "src/main.rs"
+
+[dependencies]
+simulator-domain = { path = "../domain" }
+simulator-adapters-llm = { path = "../adapters-llm" }
+simulator-adapters-learning = { path = "../adapters-learning" }
+simulator-engines = { path = "../engines" }
+tokio.workspace = true
+reqwest.workspace = true
+roxmltree.workspace = true
+clap.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+chrono.workspace = true
+futures-util.workspace = true
+anyhow.workspace = true
+axum.workspace = true
+tower-http.workspace = true
+tokio-stream.workspace = true
+uuid.workspace = true
+chroma.workspace = true
+sha2.workspace = true
+arc-swap.workspace = true
+
+[dev-dependencies]
+simulator-domain = { path = "../domain", features = ["test-utils"] }
+simulator-engines = { path = "../engines", features = ["test-support"] }
+tower.workspace = true
+http-body-util = "0.1"

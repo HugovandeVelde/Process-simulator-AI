@@ -1,0 +1,321 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_Pizza" targetNamespace="http://example.com/bpmn/pizza" exporter="bpmn-js (https://demo.bpmn.io)" exporterVersion="18.12.0">
+  <bpmn:collaboration id="Collab_Pizza">
+    <bpmn:participant id="Participant_Customer" name="Pizza Customer" processRef="Process_Customer" />
+    <bpmn:participant id="Participant_Vendor" name="Pizza Vendor" processRef="Process_Vendor" />
+    <bpmn:messageFlow id="MF_Order" name="order" sourceRef="Task_OrderPizza" targetRef="Start_OrderReceived" />
+    <bpmn:messageFlow id="MF_Ask" name="where is my pizza?" sourceRef="Task_AskPizza" targetRef="Catch_WhereIsMyPizza" />
+    <bpmn:messageFlow id="MF_Pizza" name="pizza" sourceRef="Task_DeliverPizza" targetRef="Catch_PizzaReceived" />
+    <bpmn:messageFlow id="MF_Pay" name="money" sourceRef="Task_PayPizza" targetRef="Task_ReceivePayment" />
+    <bpmn:messageFlow id="Flow_0r1wn2v" name="respond to customer" sourceRef="Task_CalmCustomer" targetRef="Task_AskPizza" />
+    <bpmn:messageFlow id="Flow_0p46er1" name="receipt" sourceRef="Task_ReceivePayment" targetRef="Task_PayPizza" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_Customer" isExecutable="false">
+    <bpmn:startEvent id="Start_Hungry" name="Hungry">
+      <bpmn:outgoing>Flow_C1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="Task_OrderPizza" name="Order a pizza">
+      <bpmn:incoming>Flow_C1</bpmn:incoming>
+      <bpmn:outgoing>Flow_C2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:eventBasedGateway id="GW_Wait" name="">
+      <bpmn:incoming>Flow_C2</bpmn:incoming>
+      <bpmn:outgoing>Flow_C3</bpmn:outgoing>
+      <bpmn:outgoing>Flow_C4</bpmn:outgoing>
+    </bpmn:eventBasedGateway>
+    <bpmn:intermediateCatchEvent id="Catch_PizzaReceived" name="pizza received">
+      <bpmn:incoming>Flow_C3</bpmn:incoming>
+      <bpmn:outgoing>Flow_C5</bpmn:outgoing>
+      <bpmn:messageEventDefinition />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:intermediateCatchEvent id="Catch_60min" name="60 minutes">
+      <bpmn:incoming>Flow_C4</bpmn:incoming>
+      <bpmn:outgoing>Flow_C6</bpmn:outgoing>
+      <bpmn:timerEventDefinition />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:task id="Task_AskPizza" name="Ask for the pizza">
+      <bpmn:incoming>Flow_C6</bpmn:incoming>
+      <bpmn:outgoing>Flow_C7</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_PayPizza" name="Pay the pizza">
+      <bpmn:incoming>Flow_C5</bpmn:incoming>
+      <bpmn:outgoing>Flow_C8</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_EatPizza" name="Eat the pizza">
+      <bpmn:incoming>Flow_C8</bpmn:incoming>
+      <bpmn:outgoing>Flow_C9</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="End_Satisfied" name="Hunger satisfied">
+      <bpmn:incoming>Flow_C9</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_C1" sourceRef="Start_Hungry" targetRef="Task_OrderPizza" />
+    <bpmn:sequenceFlow id="Flow_C2" sourceRef="Task_OrderPizza" targetRef="GW_Wait" />
+    <bpmn:sequenceFlow id="Flow_C7" sourceRef="Task_AskPizza" targetRef="GW_Wait" />
+    <bpmn:sequenceFlow id="Flow_C3" sourceRef="GW_Wait" targetRef="Catch_PizzaReceived" />
+    <bpmn:sequenceFlow id="Flow_C4" sourceRef="GW_Wait" targetRef="Catch_60min" />
+    <bpmn:sequenceFlow id="Flow_C5" sourceRef="Catch_PizzaReceived" targetRef="Task_PayPizza" />
+    <bpmn:sequenceFlow id="Flow_C6" sourceRef="Catch_60min" targetRef="Task_AskPizza" />
+    <bpmn:sequenceFlow id="Flow_C8" sourceRef="Task_PayPizza" targetRef="Task_EatPizza" />
+    <bpmn:sequenceFlow id="Flow_C9" sourceRef="Task_EatPizza" targetRef="End_Satisfied" />
+  </bpmn:process>
+  <bpmn:process id="Process_Vendor" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_Vendor">
+      <bpmn:lane id="Lane_Delivery" name="delivery boy">
+        <bpmn:flowNodeRef>Task_DeliverPizza</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_ReceivePayment</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_Vendor</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Chef" name="pizza chef">
+        <bpmn:flowNodeRef>Task_BakePizza</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Clerk" name="clerk">
+        <bpmn:flowNodeRef>Start_OrderReceived</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Catch_WhereIsMyPizza</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_CalmCustomer</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_Clerk</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Start_OrderReceived" name="Order received">
+      <bpmn:outgoing>Flow_V1</bpmn:outgoing>
+      <bpmn:messageEventDefinition />
+    </bpmn:startEvent>
+    <bpmn:task id="Task_BakePizza" name="Bake the pizza">
+      <bpmn:incoming>Flow_V1</bpmn:incoming>
+      <bpmn:outgoing>Flow_V2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_DeliverPizza" name="Deliver the pizza">
+      <bpmn:incoming>Flow_V2</bpmn:incoming>
+      <bpmn:outgoing>Flow_V3</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_ReceivePayment" name="Receive payment">
+      <bpmn:incoming>Flow_V3</bpmn:incoming>
+      <bpmn:outgoing>Flow_V4</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="End_Vendor" name="">
+      <bpmn:incoming>Flow_V4</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:intermediateCatchEvent id="Catch_WhereIsMyPizza" name="where is my pizza?">
+      <bpmn:outgoing>Flow_V5</bpmn:outgoing>
+      <bpmn:messageEventDefinition />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:task id="Task_CalmCustomer" name="Calm customer">
+      <bpmn:incoming>Flow_V5</bpmn:incoming>
+      <bpmn:outgoing>Flow_V6</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="End_Clerk" name="">
+      <bpmn:incoming>Flow_V6</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_V1" sourceRef="Start_OrderReceived" targetRef="Task_BakePizza" />
+    <bpmn:sequenceFlow id="Flow_V2" sourceRef="Task_BakePizza" targetRef="Task_DeliverPizza" />
+    <bpmn:sequenceFlow id="Flow_V3" sourceRef="Task_DeliverPizza" targetRef="Task_ReceivePayment" />
+    <bpmn:sequenceFlow id="Flow_V4" sourceRef="Task_ReceivePayment" targetRef="End_Vendor" />
+    <bpmn:sequenceFlow id="Flow_V5" sourceRef="Catch_WhereIsMyPizza" targetRef="Task_CalmCustomer" />
+    <bpmn:sequenceFlow id="Flow_V6" sourceRef="Task_CalmCustomer" targetRef="End_Clerk" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_Pizza">
+    <bpmndi:BPMNPlane id="BPMNPlane_Pizza" bpmnElement="Collab_Pizza">
+      <bpmndi:BPMNShape id="Shape_Participant_Customer" bpmnElement="Participant_Customer" isHorizontal="true">
+        <dc:Bounds x="160" y="80" width="1840" height="250" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Start_Hungry" bpmnElement="Start_Hungry">
+        <dc:Bounds x="240" y="185" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="240" y="221" width="36" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_OrderPizza" bpmnElement="Task_OrderPizza">
+        <dc:Bounds x="340" y="165" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_GW_Wait" bpmnElement="GW_Wait">
+        <dc:Bounds x="550" y="177" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Catch_PizzaReceived" bpmnElement="Catch_PizzaReceived">
+        <dc:Bounds x="1120" y="185" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1038.5" y="196" width="71" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Catch_60min" bpmnElement="Catch_60min">
+        <dc:Bounds x="640" y="185" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="631" y="163" width="54" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_AskPizza" bpmnElement="Task_AskPizza">
+        <dc:Bounds x="730" y="165" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_PayPizza" bpmnElement="Task_PayPizza">
+        <dc:Bounds x="1200" y="165" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_EatPizza" bpmnElement="Task_EatPizza">
+        <dc:Bounds x="1400" y="165" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End_Satisfied" bpmnElement="End_Satisfied">
+        <dc:Bounds x="1600" y="185" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1578" y="221" width="80" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Edge_Flow_C1" bpmnElement="Flow_C1">
+        <di:waypoint x="276" y="203" />
+        <di:waypoint x="340" y="203" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_C2" bpmnElement="Flow_C2">
+        <di:waypoint x="480" y="203" />
+        <di:waypoint x="550" y="202" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_C3" bpmnElement="Flow_C3">
+        <di:waypoint x="575" y="177" />
+        <di:waypoint x="575" y="130" />
+        <di:waypoint x="1138" y="130" />
+        <di:waypoint x="1138" y="185" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_C4" bpmnElement="Flow_C4">
+        <di:waypoint x="598" y="204" />
+        <di:waypoint x="640" y="203" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_C5" bpmnElement="Flow_C5">
+        <di:waypoint x="1156" y="203" />
+        <di:waypoint x="1200" y="205" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_C6" bpmnElement="Flow_C6">
+        <di:waypoint x="676" y="203" />
+        <di:waypoint x="730" y="205" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_C7" bpmnElement="Flow_C7">
+        <di:waypoint x="880" y="205" />
+        <di:waypoint x="940" y="205" />
+        <di:waypoint x="940" y="270" />
+        <di:waypoint x="575" y="270" />
+        <di:waypoint x="575" y="227" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_C8" bpmnElement="Flow_C8">
+        <di:waypoint x="1340" y="205" />
+        <di:waypoint x="1400" y="205" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_C9" bpmnElement="Flow_C9">
+        <di:waypoint x="1540" y="205" />
+        <di:waypoint x="1600" y="203" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Shape_Participant_Vendor" bpmnElement="Participant_Vendor" isHorizontal="true">
+        <dc:Bounds x="160" y="380" width="1840" height="380" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_Delivery" bpmnElement="Lane_Delivery" isHorizontal="true">
+        <dc:Bounds x="190" y="650" width="1810" height="100" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_Chef" bpmnElement="Lane_Chef" isHorizontal="true">
+        <dc:Bounds x="190" y="530" width="1810" height="120" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_Clerk" bpmnElement="Lane_Clerk" isHorizontal="true">
+        <dc:Bounds x="190" y="410" width="1810" height="120" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Start_OrderReceived" bpmnElement="Start_OrderReceived">
+        <dc:Bounds x="340" y="450" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="322" y="486" width="73" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_BakePizza" bpmnElement="Task_BakePizza">
+        <dc:Bounds x="440" y="548" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_DeliverPizza" bpmnElement="Task_DeliverPizza">
+        <dc:Bounds x="730" y="660" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_ReceivePayment" bpmnElement="Task_ReceivePayment">
+        <dc:Bounds x="1120" y="660" width="160" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End_Vendor" bpmnElement="End_Vendor">
+        <dc:Bounds x="1320" y="682" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Catch_WhereIsMyPizza" bpmnElement="Catch_WhereIsMyPizza">
+        <dc:Bounds x="840" y="450" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="827" y="486" width="62" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_CalmCustomer" bpmnElement="Task_CalmCustomer">
+        <dc:Bounds x="920" y="428" width="160" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End_Clerk" bpmnElement="End_Clerk">
+        <dc:Bounds x="1120" y="450" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Edge_Flow_V1" bpmnElement="Flow_V1">
+        <di:waypoint x="376" y="468" />
+        <di:waypoint x="400" y="468" />
+        <di:waypoint x="400" y="588" />
+        <di:waypoint x="440" y="588" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_V2" bpmnElement="Flow_V2">
+        <di:waypoint x="580" y="588" />
+        <di:waypoint x="655" y="588" />
+        <di:waypoint x="655" y="700" />
+        <di:waypoint x="730" y="700" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_V3" bpmnElement="Flow_V3">
+        <di:waypoint x="880" y="700" />
+        <di:waypoint x="1120" y="700" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_V4" bpmnElement="Flow_V4">
+        <di:waypoint x="1280" y="700" />
+        <di:waypoint x="1320" y="700" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_V5" bpmnElement="Flow_V5">
+        <di:waypoint x="876" y="468" />
+        <di:waypoint x="920" y="468" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_V6" bpmnElement="Flow_V6">
+        <di:waypoint x="1080" y="468" />
+        <di:waypoint x="1120" y="468" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_MF_Order" bpmnElement="MF_Order">
+        <di:waypoint x="410" y="245" />
+        <di:waypoint x="410" y="350" />
+        <di:waypoint x="358" y="450" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="412" y="288" width="26" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_MF_Ask" bpmnElement="MF_Ask">
+        <di:waypoint x="805" y="245" />
+        <di:waypoint x="805" y="350" />
+        <di:waypoint x="858" y="450" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="739" y="281" width="62" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_MF_Pizza" bpmnElement="MF_Pizza">
+        <di:waypoint x="880" y="674" />
+        <di:waypoint x="1060" y="610" />
+        <di:waypoint x="1180" y="580" />
+        <di:waypoint x="1180" y="350" />
+        <di:waypoint x="1138" y="310" />
+        <di:waypoint x="1138" y="221" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1047" y="593" width="26" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_MF_Pay" bpmnElement="MF_Pay">
+        <di:waypoint x="1230" y="245" />
+        <di:waypoint x="1230" y="660" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1233" y="423" width="34" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0r1wn2v_di" bpmnElement="Flow_0r1wn2v">
+        <di:waypoint x="998" y="428" />
+        <di:waypoint x="998" y="337" />
+        <di:waypoint x="850" y="337" />
+        <di:waypoint x="850" y="245" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0p46er1_di" bpmnElement="Flow_0p46er1">
+        <di:waypoint x="1280" y="673" />
+        <di:waypoint x="1310" y="590" />
+        <di:waypoint x="1310" y="290" />
+        <di:waypoint x="1280" y="245" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1323" y="453" width="34" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

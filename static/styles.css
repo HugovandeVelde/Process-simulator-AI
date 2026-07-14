@@ -1,0 +1,1407 @@
+:root {
+  --bg:        #0f1c26;
+  --bg2:       #17354a;
+  --bg3:       #284f5c;
+  --surface:   #18212c;
+  --surface2:  #22303d;
+  --border:    #355264;
+  --accent:    #79e0d4;
+  --accent-bg: rgba(121,224,212,0.10);
+  --text:      #e2e4ea;
+  --muted:     #93a3b2;
+  --success:   #4ade80;
+  --warning:   #fbbf24;
+  --danger:    #f87171;
+  --radius:    8px;
+  --mono:      'Cascadia Code','Fira Code','Consolas',monospace;
+  --drawer-width:    clamp(320px, 42vw, 460px);
+  --rail-width:      32px;
+  --page-transition: 420ms cubic-bezier(0.65, 0, 0.35, 1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  background:
+    radial-gradient(circle at top left, rgba(121,224,212,.16), transparent 28%),
+    radial-gradient(circle at top right, rgba(91,160,255,.18), transparent 24%),
+    linear-gradient(160deg, var(--bg) 0%, var(--bg2) 48%, var(--bg3) 100%);
+  background-attachment: fixed;
+  color:var(--text);font-family:system-ui,-apple-system,'Segoe UI',sans-serif;font-size:15px;line-height:1.6
+}
+
+/* ── Header ───────────────────────────────────────── */
+/* Pinned to viewport top with position:fixed (not sticky) — sticky's anchoring
+   is fragile when `html,body{height:100%}` is set (scroll happens on html,
+   sticky stops engaging). Fixed gives the unambiguous "always at top" we want.
+   `main` gets a matching margin-top so the page content starts below the bar
+   instead of behind it. */
+header{
+  background:var(--surface);border-bottom:1px solid var(--border);
+  padding:0 2rem;height:52px;
+  display:flex;align-items:center;justify-content:space-between;
+  position:fixed;top:0;left:0;right:0;z-index:30;
+}
+.logo{font-weight:700;font-size:1.05rem;letter-spacing:-.02em;color:var(--accent)}
+.logo em{color:var(--text);font-style:normal}
+.header-meta{font-size:0.78rem;color:var(--muted);display:flex;align-items:center;gap:.5rem}
+.header--home .header-meta{margin-left:auto}
+.header-tagline{
+  position:absolute;
+  left:50%;
+  transform:translateX(-50%);
+  font-size:.75rem;
+  color:var(--muted);
+  white-space:nowrap;
+  text-align:center;
+  pointer-events:none;
+}
+.model-picker{display:flex;align-items:center;gap:.5rem}
+.model-picker-select{
+  background:var(--surface2);
+  color:var(--text);
+  border:1px solid var(--border);
+  border-radius:999px;
+  padding:.28rem .7rem;
+  font:inherit;
+  font-size:.8rem;
+  cursor:pointer;
+  max-width:240px;
+}
+.model-picker-select:hover{border-color:rgba(0,200,200,.45);color:var(--accent)}
+.model-picker-select:focus-visible{
+  outline:none;
+  border-color:var(--accent);
+  box-shadow:0 0 0 2px rgba(0,200,200,.14);
+}
+.model-picker-select:disabled{cursor:wait;opacity:.55}
+.model-picker-status{font-size:.72rem;color:var(--warning)}
+
+/* ── Layout ───────────────────────────────────────── */
+/* margin-top:52px offsets the position:fixed header (height:52px) so the
+   page content starts below the header rather than scrolling beneath it. */
+main{width:min(80vw,1400px);margin:52px auto 0;padding:2rem 1rem 4rem}
+@media(max-width:900px){
+  main{width:100%}
+  .header--home .header-tagline{display:none}
+}
+
+/* ── Card ─────────────────────────────────────────── */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem;margin-bottom:1.5rem}
+.card-hd{
+  display:flex;align-items:center;gap:.65rem;margin-bottom:1.25rem;cursor:pointer;user-select:none;
+  width:100%;background:none;border:none;padding:0;text-align:left;font:inherit;color:inherit
+}
+.card.collapsed .card-hd,.card.collapsed .stream-label{margin-bottom:0}
+.card.collapsed > :not(.card-hd):not(.stream-label){display:none}
+.card-collapse-btn{
+  background:none;border:1px solid var(--border);border-radius:4px;color:var(--muted);
+  font-size:.75rem;width:1.25rem;height:1.25rem;
+  display:inline-flex;align-items:center;justify-content:center;
+  margin-left:auto;pointer-events:none;flex-shrink:0;
+  transition:transform .15s,color .15s,border-color .15s
+}
+.card.collapsed .card-collapse-btn{color:var(--accent);border-color:var(--accent);transform:rotate(-90deg)}
+.card-hd:focus-visible,.stream-label:focus-visible{
+  outline:none;
+  box-shadow:0 0 0 2px rgba(0,200,200,.18);
+  border-radius:6px;
+}
+.step{background:var(--accent);color:#0f1117;width:22px;height:22px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:800;flex-shrink:0}
+.card-title{font-size:.85rem;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+
+/* ── Utility ──────────────────────────────────────── */
+.hidden{display:none!important}
+.tag{display:inline-block;padding:.15rem .55rem;border-radius:10px;font-size:.72rem;font-weight:600}
+.tag-muted{background:var(--surface2);color:var(--muted);border:1px solid var(--border)}
+hr.divider{border:none;border-top:1px solid var(--border);margin:1.25rem 0}
+
+/* ── Session-storage quota banner ─────────────────── */
+.session-storage-warning{
+  display:flex;align-items:flex-start;gap:.75rem;
+  background:rgba(251,191,36,.08);
+  border:1px solid rgba(251,191,36,.4);
+  border-radius:var(--radius);
+  padding:.6rem .9rem;margin-bottom:1rem;
+  color:var(--warning);font-size:.82rem;line-height:1.4;
+}
+.session-storage-warning__msg{flex:1}
+.session-storage-warning__close{
+  background:transparent;border:none;color:var(--warning);
+  font-size:1.1rem;line-height:1;cursor:pointer;padding:0 .35rem;
+}
+.session-storage-warning__close:hover{opacity:.7}
+
+/* ── Buttons ──────────────────────────────────────── */
+.btn{padding:.55rem 1.3rem;border-radius:var(--radius);font-size:.875rem;font-weight:600;
+  cursor:pointer;border:none;transition:opacity .15s,transform .1s;display:inline-flex;
+  align-items:center;gap:.4rem}
+.btn:hover{opacity:.88}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.35;cursor:not-allowed;transform:none}
+.btn-primary{background:var(--accent);color:#0f1117}
+.btn-ai{background:linear-gradient(135deg,#4338ca,#6d28d9);color:#fff}
+.btn-ghost{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
+.btn-danger{background:var(--danger);color:#0f1117}
+.btn[hidden]{display:none}
+/* The embedding-dim Apply button starts disabled (no pending change). The global
+   0.35 fade makes it nearly invisible on the dark surface, so keep it clearly
+   present as a muted/inactive control instead — it brightens to the accent
+   colour the moment a different dimension is staged. */
+#settings-embedding-dim-apply:disabled{
+  opacity:1;background:var(--surface2);color:var(--muted);
+  border:1px solid var(--border);cursor:not-allowed;
+}
+
+/* ── Upload zone ──────────────────────────────────── */
+.upload-grid{display:grid;grid-template-columns:1fr;gap:1rem;margin-bottom:1.2rem}
+.drop-zone{border:2px dashed var(--border);border-radius:var(--radius);
+  padding:1.75rem 1rem;text-align:center;cursor:pointer;
+  transition:border-color .2s,background .2s;user-select:none}
+.drop-zone:hover,.drop-zone.dragging{border-color:var(--accent);background:var(--accent-bg)}
+.drop-zone.ok{border-style:solid;border-color:var(--success)}
+.drop-zone-icon{font-size:1.8rem;margin-bottom:.4rem}
+.drop-zone-hint{font-size:.8rem;color:var(--muted);margin-top:.25rem}
+.drop-zone-name{font-size:.82rem;color:var(--success);margin-top:.4rem;font-weight:500;word-break:break-all}
+input[type=file]{display:none}
+.upload-actions{display:flex;align-items:center;gap:1rem}
+
+/* ── Overview stats ───────────────────────────────── */
+.stat{display:flex;flex-direction:column}
+.stat-val{font-size:1.75rem;font-weight:700;color:var(--accent);line-height:1}
+.stat-lbl{font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-top:.2rem}
+
+/* ── Section label ────────────────────────────────── */
+.section-lbl{font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;
+  color:var(--muted);margin-bottom:.75rem;display:flex;align-items:center;gap:.5rem}
+.section-lbl::before{content:'';width:3px;height:14px;background:var(--accent);border-radius:2px;flex-shrink:0}
+.section-lbl::after{content:'';flex:1;height:1px;background:var(--border)}
+
+/* ── Params subsections ───────────────────────────── */
+.params-section{padding:1.1rem 0}
+.params-section+.params-section{border-top:1px solid var(--border)}
+.params-section:first-child{padding-top:0}
+.params-section:last-child{padding-bottom:0}
+
+/* ── Editable parameter tables ────────────────────── */
+.param-table{width:100%;border-collapse:collapse;font-size:.82rem;margin-bottom:.5rem}
+.param-table th{
+  text-align:left;font-size:.7rem;font-weight:600;text-transform:uppercase;
+  letter-spacing:.05em;color:var(--muted);padding:.4rem .55rem;
+  border-bottom:1px solid var(--border);
+}
+.param-table td{padding:.3rem .45rem;border-bottom:1px solid rgba(255,255,255,.035);vertical-align:middle}
+.param-table tr:last-child td{border-bottom:none}
+.table-scroll-x{
+  width:100%;
+  overflow-x:auto;
+  -webkit-overflow-scrolling:touch;
+  padding-bottom:.2rem;
+}
+.table-scroll-x .param-table{margin-bottom:0}
+.resources-table{
+  min-width:1180px;
+  table-layout:fixed;
+}
+.resources-table col.col-name{width:180px}
+.resources-table col.col-count{width:95px}
+.resources-table col.col-cost{width:100px}
+.resources-table col.col-count-dist{width:250px}
+.resources-table col.col-cost-dist{width:250px}
+.resources-table col.col-timetable{width:145px}
+.resources-table col.col-actions{width:40px}
+.tbl-btn-remove{
+  background:none;border:none;color:var(--muted);cursor:pointer;
+  font-size:.8rem;padding:.2rem .4rem;border-radius:3px;line-height:1;
+}
+.tbl-btn-remove:hover:not(:disabled){color:var(--danger);background:rgba(248,113,113,.1)}
+.tbl-btn-remove:disabled{opacity:.28;cursor:not-allowed}
+.tbl-btn-add{
+  background:none;border:1px dashed var(--border);color:var(--muted);
+  font-size:.76rem;cursor:pointer;border-radius:5px;padding:.28rem .75rem;
+  margin-top:.3rem;transition:border-color .2s,color .2s;
+}
+.tbl-btn-add:hover{border-color:var(--accent);color:var(--accent)}
+
+/* ── Form controls (shared) ───────────────────────── */
+input[type=number],input[type=text],select{
+  background:var(--bg);border:1px solid var(--border);border-radius:5px;
+  padding:.28rem .5rem;color:var(--text);font-size:.82rem;
+  transition:border-color .2s,box-shadow .2s,background-color .4s;
+}
+input[type=number]:focus,input[type=text]:focus,select:focus{
+  outline:none;border-color:var(--accent);box-shadow:0 0 0 2px rgba(0,200,200,.12);
+}
+input[type=number]{width:80px}
+input.flash,select.flash{background-color:rgba(0,200,200,.12)!important}
+input.ai-chosen,select.ai-chosen{
+  background-color:rgba(251,191,36,.16)!important;
+  border-color:var(--warning)!important;
+  box-shadow:0 0 0 1px rgba(251,191,36,.26);
+}
+input.user-overridden,select.user-overridden{
+  background-color:rgba(249,115,22,.1)!important;
+  border-color:#f97316!important;
+  box-shadow:0 0 0 1px rgba(249,115,22,.2);
+}
+.task-deps-wrap.ai-chosen{
+  background-color:rgba(251,191,36,.12)!important;
+  border:1px solid rgba(251,191,36,.32);
+  box-shadow:0 0 0 1px rgba(251,191,36,.2);
+}
+.task-deps-wrap.user-overridden{
+  background-color:rgba(249,115,22,.08)!important;
+  border:1px solid rgba(249,115,22,.34);
+  box-shadow:0 0 0 1px rgba(249,115,22,.18);
+}
+
+.time-sel-wrap{display:flex;align-items:center;gap:.35rem}
+.time-sel-wrap select{width:66px}
+
+.res-dist-cell{vertical-align:top}
+.res-dist-grid{display:flex;align-items:flex-start;flex-wrap:wrap;gap:.22rem}
+.res-dist-grid .param-group{min-width:60px}
+
+/* ── Task cards ───────────────────────────────────── */
+.task-list{display:grid;gap:.55rem}
+.task-card{
+  background:var(--surface2);border-radius:calc(var(--radius) - 2px);
+  overflow:hidden;border:1px solid var(--border);
+}
+.task-card-hd{
+  display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;
+  background:var(--bg);border-bottom:1px solid var(--border);
+  padding:.65rem 1rem;
+}
+.task-idx{
+  width:20px;height:20px;border-radius:50%;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-size:.68rem;font-weight:800;color:#0f1117;
+}
+.task-card-name-wrap{flex:1;min-width:100px;display:flex;flex-direction:column;gap:.2rem}
+.task-card-name{font-size:.875rem;font-weight:600}
+/* dependency strip */
+.task-deps-wrap{display:flex;align-items:center;gap:.35rem;flex-wrap:wrap;margin-top:.28rem;padding:.3rem .5rem;background:rgba(0,0,0,.18);border:1px solid transparent;border-radius:6px}
+.dep-lbl{font-size:.62rem;color:var(--muted);font-weight:700;white-space:nowrap;text-transform:uppercase;letter-spacing:.04em;flex-shrink:0}
+.dep-pill{display:inline-flex;align-items:center;gap:.25rem;font-size:.72rem;padding:.18rem .55rem;border-radius:10px;background:rgba(0,200,200,.13);color:var(--accent);border:1px solid rgba(0,200,200,.3);white-space:nowrap}
+.dep-pill-branch{border-color:#22d3ee;background:#0d3540;color:#e2f8fd}
+.dep-remove{background:none;border:none;cursor:pointer;color:rgba(0,200,200,.5);font-size:.8rem;padding:0;line-height:1;transition:color .15s}
+.dep-remove:hover{color:var(--danger)}
+.dep-none{font-size:.7rem;color:var(--muted);font-style:italic}
+.dep-add-select{font-size:.7rem;padding:.15rem .35rem;background:var(--surface2);color:var(--muted);border:1px dashed var(--border);border-radius:6px;cursor:pointer}
+.dep-add-select:hover{border-color:var(--accent);color:var(--accent)}
+.task-cond-wrap{display:flex;align-items:center;gap:.35rem;flex-wrap:wrap;margin-top:.28rem;padding:.3rem .5rem;background:rgba(0,0,0,.18);border:1px solid transparent;border-radius:6px}
+.cond-row{display:inline-flex;align-items:center;gap:.3rem;flex-wrap:nowrap;font-size:.72rem;padding:.15rem .4rem;border-radius:8px;background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.25);color:var(--text)}
+.cond-sep{color:var(--muted);font-size:.7rem;white-space:nowrap}
+.cond-val{width:48px;padding:.1rem .25rem;font-size:.72rem;background:var(--surface2);border:1px solid var(--border);border-radius:4px;color:var(--text);text-align:right}
+.cond-unit,.cond-task,.cond-event,.cond-comp{font-size:.7rem;padding:.1rem .25rem;background:var(--surface2);border:1px solid var(--border);border-radius:4px;color:var(--text)}
+/* 2-column card body (duration / cost, equal width) */
+.task-card-body{
+  display:grid;grid-template-columns:1fr 1fr;
+}
+.task-dur-col{padding:.6rem .75rem}
+.task-cost-col{padding:.6rem .75rem;border-left:1px solid var(--border)}
+.col-lbl{
+  font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;
+  color:var(--muted);margin-bottom:.45rem;
+}
+.task-dur-row{display:flex;gap:.45rem;align-items:flex-end;flex-wrap:wrap}
+.task-dist-graph{
+  margin-top:.5rem;
+  background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:.32rem;
+}
+.task-dist-graph svg{display:block;width:100%;height:56px}
+
+.task-limitation{border-top:1px solid var(--border);padding:.55rem .75rem}
+.task-limitation-row{display:flex;gap:.45rem;align-items:flex-end;flex-wrap:wrap}
+.limitation-grid{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:.45rem;
+  margin-top:.45rem;
+}
+.limitation-reason{grid-column:1 / -1}
+.limitation-reason textarea{
+  width:100%;
+  min-height:54px;
+  resize:vertical;
+}
+.limitation-desc{
+  font-size:.72rem;color:var(--muted);line-height:1.5;
+  margin:.35rem 0 .1rem;padding:.3rem .5rem;
+  border-left:2px solid var(--border);
+}
+
+/* Issues section */
+.task-issues{border-top:1px solid var(--border);padding:.55rem .75rem}
+.issue-row{display:flex;align-items:center;gap:.35rem;margin-bottom:.3rem;flex-wrap:wrap}
+.issue-desc{flex:2;min-width:100px}
+.issue-chance{width:52px!important}
+.issue-pct{font-size:.75rem;color:var(--muted);flex-shrink:0}
+.issue-arrow{color:var(--muted);flex-shrink:0;font-size:.85rem}
+.issue-sol{flex:3;min-width:120px}
+.issue-impact{min-width:100px}
+.issue-delay-wrap{display:flex;align-items:center;gap:.28rem}
+.issue-delay{width:62px!important}
+.issue-delay-unit{font-size:.72rem;color:var(--muted);white-space:nowrap}
+
+/* Misc */
+.param-group{display:flex;flex-direction:column;gap:.22rem}
+.param-lbl{font-size:.69rem;color:var(--muted)}
+.ignore-dur-toggle{
+  display:flex;align-items:center;gap:.3rem;
+  font-size:.72rem;color:var(--muted);cursor:pointer;
+  white-space:nowrap;user-select:none;
+}
+.ignore-dur-toggle input[type=checkbox]{width:13px;height:13px;cursor:pointer;accent-color:var(--danger)}
+.dur-ignored .task-card-detail{opacity:.65}
+.dur-ignored .task-card-body{opacity:.35;pointer-events:none}
+
+@media(max-width:700px){
+  .task-card-body{grid-template-columns:1fr}
+  .task-cost-col{border-left:none;border-top:1px solid var(--border)}
+  .limitation-grid{grid-template-columns:1fr}
+}
+
+/* ── Collapsible task cards ────────────────────────── */
+.task-card-name-row{display:flex;align-items:baseline;gap:.35rem;flex-wrap:wrap}
+.task-summary{font-size:.72rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60ch}
+.task-card:not(.collapsed) .task-summary{display:none}
+.task-collapse-btn{
+  background:var(--surface);border:1px solid var(--border);border-radius:6px;
+  cursor:pointer;color:var(--muted);
+  font-size:.9rem;padding:.3rem .55rem;margin-left:auto;flex-shrink:0;
+  line-height:1;transition:color .15s,background .15s,border-color .15s,transform .15s;
+}
+.task-collapse-btn:hover{color:var(--text);background:var(--surface2);border-color:var(--accent)}
+/* Card-header collapse buttons (task & gateway): pin to a fixed box and the
+   header's top edge so the button does not shift when sibling rows
+   (deps / conditions / etc.) toggle visibility between collapsed and
+   expanded states. The base .task-collapse-btn rule above is intentionally
+   left unscoped so non-card consumers (e.g. the Resources section toggle)
+   keep their original geometry. */
+.task-card .task-collapse-btn,.gw-collapse-btn{
+  width:2rem;height:1.75rem;box-sizing:border-box;
+  display:inline-flex;align-items:center;justify-content:center;
+  align-self:flex-start;
+}
+.task-card.collapsed .task-collapse-btn,.task-collapse-btn.collapsed{
+  color:var(--accent);border-color:var(--accent);transform:rotate(-90deg)
+}
+/* Delete buttons (✕) on task and gateway cards. Mirror the collapse-button
+   geometry so the two header controls line up cleanly. Hover turns red so the
+   destructive action is visually distinct from the neutral collapse. */
+.task-card .task-delete-btn,.gw-delete-btn{
+  background:var(--surface);border:1px solid var(--border);border-radius:6px;
+  cursor:pointer;color:var(--muted);
+  font-size:.9rem;padding:.3rem .55rem;flex-shrink:0;
+  line-height:1;transition:color .15s,background .15s,border-color .15s;
+  width:2rem;height:1.75rem;box-sizing:border-box;
+  display:inline-flex;align-items:center;justify-content:center;
+  align-self:flex-start;
+}
+.task-card .task-delete-btn:hover,.gw-delete-btn:hover{
+  color:#ff6b6b;background:var(--surface2);border-color:#ff6b6b;
+}
+.task-card.collapsed .task-card-detail{display:none}
+.task-card.collapsed .task-deps-wrap{display:none}
+.task-card.collapsed .task-cond-wrap{display:none}
+.task-card.collapsed .task-card-hd{border-bottom:none}
+.btn-xs{padding:.25rem .6rem;font-size:.72rem;font-weight:600}
+.section-summary{font-size:.72rem;color:var(--muted)}
+
+/* ── Task body top (resource row) ─────────────────── */
+.task-body-top{
+  display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;
+  padding:.55rem .75rem;border-bottom:1px solid var(--border);
+}
+.task-cond-add{font-size:.7rem!important}
+
+/* ── Advanced toggle ──────────────────────────────── */
+.task-advanced-wrap{border-top:1px solid var(--border);padding:.45rem .75rem .1rem}
+.advanced-toggle{
+  display:inline-flex;align-items:center;gap:.35rem;
+  font:inherit;
+  font-size:.72rem;color:#4a5068;
+  background:none;border:1px dashed #2a2e3a;border-radius:5px;
+  padding:.22rem .6rem;cursor:pointer;
+  transition:border-color .15s,color .15s;
+}
+.advanced-toggle:hover{border-color:var(--accent);color:var(--muted)}
+.advanced-toggle.is-open{color:var(--muted);border-color:var(--border);border-style:solid}
+.advanced-hint{font-size:.67rem;color:#3a3e50}
+.advanced-badge{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-width:15px;height:15px;border-radius:999px;
+  background:rgba(0,200,200,.18);color:var(--accent);
+  font-size:.62rem;font-weight:700;padding:0 .2rem;
+}
+
+/* ── General row ──────────────────────────────────── */
+.general-row{display:flex;gap:2rem;flex-wrap:wrap;align-items:flex-start}
+.gen-group{display:flex;flex-direction:column;gap:.35rem}
+.gen-lbl{font-size:.78rem;color:var(--muted)}
+.gen-hint{font-size:.7rem;color:var(--muted);line-height:1.4;max-width:280px}
+
+/* ── Live overview ────────────────────────────────── */
+.overview-body{display:flex;flex-direction:column;gap:1rem}
+.overview-meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem}
+.overview-meta-item{
+  background:var(--bg);border:1px solid var(--border);border-radius:10px;
+  padding:.65rem .8rem;display:flex;flex-direction:column;gap:.2rem
+}
+.overview-meta-label{
+  font-size:.68rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)
+}
+.overview-flow{
+  display:flex;flex-direction:column;gap:.5rem;
+  padding:.8rem;border:1px solid var(--border);border-radius:12px;background:var(--bg)
+}
+.flow-lane{display:flex;align-items:flex-start;gap:.4rem;overflow-x:auto}
+.flow-step{display:flex;flex-direction:column;gap:.25rem;flex-shrink:0}
+.flow-arrow{color:var(--muted);font-weight:700;align-self:center;flex-shrink:0;padding:.1rem .05rem}
+.flow-task-box{
+  background:var(--surface2);border:1px solid var(--border);border-radius:8px;
+  padding:.35rem .55rem;min-width:90px;flex-shrink:0;display:flex;flex-direction:column;gap:.08rem
+}
+.flow-task-box.is-bottleneck{border-color:rgba(255,160,50,.45);background:rgba(255,160,50,.06)}
+.flow-task-name{font-size:.78rem;font-weight:600;color:var(--text)}
+.flow-task-meta{font-size:.67rem;color:var(--muted)}
+.flow-fork-label{font-size:.65rem;color:var(--accent);margin-top:.05rem}
+.flow-parallel-badge{
+  font-size:.6rem;font-weight:700;color:var(--accent);text-transform:uppercase;
+  letter-spacing:.05em;background:var(--accent-bg);border:1px solid rgba(0,200,200,.25);
+  border-radius:4px;padding:.08rem .3rem;align-self:flex-start
+}
+.flow-or-badge{
+  font-size:.6rem;font-weight:700;color:var(--text);text-transform:uppercase;
+  letter-spacing:.05em;background:rgba(125,211,252,.18);border:1px solid rgba(125,211,252,.55);
+  border-radius:4px;padding:.08rem .3rem;align-self:flex-start
+}
+.flow-branch-label{
+  font-size:.7rem;font-weight:700;color:var(--text);text-transform:uppercase;
+  letter-spacing:.05em;background:rgba(96,165,250,.15);
+  border:1px solid rgba(96,165,250,.35);border-radius:4px;
+  padding:.15rem .45rem;align-self:center;flex-shrink:0
+}
+/* Invisible-but-space-preserving placeholders that align branch lanes
+   with their originating gateway's column. Each flow-lane is its own
+   flex row, so we duplicate the gateway-lane prefix here and hide it —
+   flex then computes the same widths and the branch's first real step
+   lines up under the gateway. */
+.flow-indent-ghost{visibility:hidden;pointer-events:none}
+.flow-lane-sep{border:none;border-top:1px solid var(--border);margin:.1rem 0}
+@media(max-width:900px){
+  .overview-meta{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+@media(max-width:540px){
+  .overview-meta{grid-template-columns:1fr}
+}
+
+/* ── Action row ───────────────────────────────────── */
+.actions-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  padding:1.25rem 1.5rem;margin-bottom:1.5rem;
+  display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+.actions-hint{font-size:.78rem;color:var(--muted);margin-left:auto}
+.sync-status{
+  font-size:.74rem;
+  font-weight:600;
+  padding:.18rem .5rem;
+  border-radius:999px;
+  border:1px solid var(--border);
+  background:var(--surface2);
+  color:var(--muted);
+  white-space:nowrap;
+}
+.sync-status.sync-idle{
+  color:var(--success);
+  border-color:rgba(74,222,128,.35);
+  background:rgba(74,222,128,.08);
+}
+.sync-status.sync-queued{
+  color:var(--warning);
+  border-color:rgba(251,191,36,.35);
+  background:rgba(251,191,36,.08);
+}
+.sync-status.sync-syncing{
+  color:var(--accent);
+  border-color:rgba(0,200,200,.35);
+  background:rgba(0,200,200,.08);
+}
+.sync-status.sync-error{
+  color:var(--danger);
+  border-color:rgba(248,113,113,.4);
+  background:rgba(248,113,113,.08);
+}
+
+/* ── BPMN viewer ──────────────────────────────────── */
+.bpmn-toolbar{display:flex;gap:.75rem;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:.8rem}
+.bpmn-status{font-size:.78rem;color:var(--muted)}
+#bpmn-canvas{
+  width:100%;
+  height:520px;
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  background:#fff;
+  touch-action:none;
+}
+@media(max-width:700px){#bpmn-canvas{height:360px}}
+
+/* ── Reasoning (AI stream) ────────────────────────── */
+.reasoning-pre{
+  background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);
+  padding:1.1rem 1.25rem;font-family:var(--mono);font-size:.8rem;line-height:1.65;
+  white-space:pre-wrap;max-height:380px;overflow-y:auto;color:#b0c0d0;
+}
+.reasoning-diagnostics{
+  margin-top:.9rem;
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  background:var(--surface2);
+  padding:.85rem 1rem;
+  font-size:.8rem;
+  line-height:1.55;
+  color:var(--text);
+}
+.reasoning-diagnostics strong{color:var(--accent)}
+.reasoning-diagnostics ul{margin:.4rem 0 0 1rem}
+.reasoning-diagnostics li{margin:.15rem 0}
+.reasoning-diagnostics .diag-muted{color:var(--muted)}
+/* ── Gap-first diagnostics ───────────────────────────────────────────── */
+.diag-status-line{padding:.45rem .6rem;border-radius:var(--radius);font-size:.8rem;font-weight:600;display:flex;align-items:center;justify-content:space-between;margin-bottom:.55rem}
+.diag-status-line.diag-ok{background:#d4f0e0;color:#1a6832}
+.diag-status-line.diag-warn{background:#fff3cd;color:#7a4e00}
+.diag-meta{font-weight:400;font-size:.75rem;color:var(--muted);margin-left:.5rem}
+.diag-section-header{font-size:.73rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:.8rem 0 .3rem}
+.gap-list{margin:.2rem 0 0 .2rem;list-style:none;padding:0}
+.gap-list li{display:flex;align-items:baseline;gap:.45rem;padding:.18rem 0;font-size:.8rem;line-height:1.4}
+.gap-chip{display:inline-block;font-size:.68rem;font-weight:700;padding:.05em .4em;border-radius:3px;white-space:nowrap;text-transform:uppercase;letter-spacing:.04em}
+.gap-missing-entity{background:#9b2335;color:#fff}
+.gap-missing-field{background:#8b6400;color:#fff}
+.gap-invalid{background:#854300;color:#fff}
+.gap-placeholder{background:#3535a0;color:#fff}
+.gap-mismatch{background:#7d1b7d;color:#fff}
+.gap-cycle{background:#a82020;color:#fff}
+.phase-pass{margin:.3rem 0 .6rem;border-left:2px solid var(--border);padding-left:.65rem}
+.phase-pass-header{font-size:.78rem;font-weight:600;color:var(--text);margin-bottom:.2rem}
+.agent-statuses{
+  display:flex;
+  gap:.65rem;
+  flex-wrap:wrap;
+  margin-bottom:.8rem;
+}
+.agent-status-chip{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:.9rem;
+  min-width:180px;
+  padding:.55rem .75rem;
+  border:1px solid var(--border);
+  border-radius:999px;
+  background:var(--surface2);
+  color:var(--text);
+  font-size:.78rem;
+}
+.agent-status-name{
+  font-weight:700;
+  letter-spacing:.02em;
+}
+.agent-status-value{
+  color:var(--muted);
+}
+.agent-status-chip.is-working{
+  border-color:var(--accent);
+  box-shadow:0 0 0 1px rgba(64,207,159,.18) inset;
+}
+.agent-status-chip.is-working .agent-status-value{
+  color:var(--accent);
+}
+.agent-status-chip.is-done .agent-status-value{
+  color:#6bcf7b;
+}
+.agent-status-chip.is-error .agent-status-value{
+  color:#ff8b8b;
+}
+.transcript-tabs{
+  display:flex;gap:.35rem;margin-bottom:.6rem;
+}
+.transcript-tab{
+  padding:.35rem .75rem;font-size:.75rem;font-weight:600;
+  border:1px solid var(--border);border-radius:6px;
+  background:var(--surface2);color:var(--muted);cursor:pointer;
+  transition:color .15s,border-color .15s,background .15s;
+}
+.transcript-tab:hover{color:var(--text);border-color:var(--accent)}
+.transcript-tab.is-active{
+  color:var(--accent);border-color:var(--accent);background:var(--accent-bg);
+}
+.stream-label{
+  font-size:.75rem;font-weight:700;font-family:inherit;font-style:inherit;
+  text-transform:uppercase;letter-spacing:.06em;
+  color:var(--muted);margin-bottom:.6rem;display:flex;align-items:center;gap:.5rem;
+  width:100%;background:none;border:none;padding:0;text-align:left
+}
+.stream-label .dot{width:7px;height:7px;border-radius:50%;background:var(--accent);
+  animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* ── Results ──────────────────────────────────────── */
+.results-body{font-size:.875rem;line-height:1.75;color:var(--text)}
+.results-body h1{font-size:1.15rem;color:var(--accent);margin:1.25rem 0 .5rem}
+.results-body h2{font-size:1rem;color:var(--accent);margin:1.1rem 0 .45rem;padding-bottom:.25rem;border-bottom:1px solid var(--border)}
+.results-body h3{font-size:.925rem;font-weight:600;margin:.9rem 0 .35rem}
+.results-body h4{font-size:.875rem;font-weight:600;color:var(--muted);margin:.75rem 0 .3rem}
+.results-body p{margin-bottom:.55rem}
+.results-body ul{margin:.4rem 0 .55rem 1.2rem}
+.results-body li{margin-bottom:.2rem}
+.results-body hr{border:none;border-top:1px solid var(--border);margin:1.25rem 0}
+.results-body code{background:var(--surface2);padding:.1rem .35rem;border-radius:3px;font-family:var(--mono);font-size:.82em}
+.results-body table{border-collapse:collapse;width:100%;margin:.85rem 0;font-size:.82rem;overflow-x:auto;display:block}
+.results-body td,.results-body th{border:1px solid var(--border);padding:.35rem .7rem;text-align:left;white-space:nowrap}
+.results-body tr:first-child td{background:var(--surface2);font-weight:600}
+.results-actions{display:flex;gap:.75rem;margin-top:1rem;padding-top:1rem;border-top:1px solid var(--border)}
+
+/* ── Results collapsible sections ────────────────── */
+details.results-section{border:1px solid var(--border);border-radius:6px;margin:.65rem 0}
+details.results-section-sub{border:none;border-top:1px solid var(--border);border-radius:0;margin:0}
+summary.results-section-h2{
+  font-size:1rem;font-weight:600;color:var(--accent);
+  padding:.5rem .8rem;background:var(--surface2);
+  cursor:pointer;list-style:none;display:flex;align-items:center;gap:.45rem;
+  user-select:none;border-radius:5px;
+}
+details.results-section[open] > summary.results-section-h2{
+  border-bottom:1px solid var(--border);border-radius:5px 5px 0 0;
+}
+summary.results-section-h3{
+  font-size:.9rem;font-weight:600;color:var(--text);
+  padding:.4rem .8rem;background:var(--bg);
+  cursor:pointer;list-style:none;display:flex;align-items:center;gap:.45rem;
+  user-select:none;
+}
+details.results-section-sub[open] > summary.results-section-h3{border-bottom:1px solid var(--border)}
+summary.results-section-summary::-webkit-details-marker{display:none}
+summary.results-section-summary::marker{display:none}
+summary.results-section-summary::before{content:'▾';font-size:.7rem;color:var(--muted);flex-shrink:0}
+details:not([open]) > summary.results-section-summary::before{content:'▸';color:var(--accent)}
+details.results-section > *:not(summary):not(details){padding-left:.75rem;padding-right:.75rem}
+details.results-section-sub > *:not(summary){padding-left:.75rem;padding-right:.75rem}
+
+/* ── Spinner ──────────────────────────────────────── */
+.spin{display:inline-block;width:13px;height:13px;border:2px solid rgba(255,255,255,.25);
+  border-top-color:currentColor;border-radius:50%;animation:spin .6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── Inline AI progress (next to AI trigger buttons) ── */
+.ai-inline-progress{
+  display:inline-flex;align-items:center;gap:.55rem;
+  font-size:.78rem;color:var(--muted);
+  padding:.25rem .55rem;border:1px solid var(--border);border-radius:999px;
+  background:var(--surface2);
+}
+.ai-inline-progress[hidden]{display:none}
+.ai-inline-progress__bar{display:inline-flex;gap:3px}
+.ai-inline-progress__seg{
+  display:inline-block;width:14px;height:8px;border-radius:2px;
+  background:var(--border);transition:background-color .2s ease;
+}
+.ai-inline-progress__seg--done{background:var(--accent)}
+.ai-inline-progress__seg--error{background:var(--danger)}
+.ai-inline-progress__spinner{
+  display:inline-block;width:12px;height:12px;border:2px solid var(--border);
+  border-top-color:var(--accent);border-radius:50%;
+  animation:spin .6s linear infinite;
+}
+.ai-inline-progress__spinner.is-stopped{animation:none;border-top-color:var(--accent)}
+.ai-inline-progress__spinner.is-error{animation:none;border-top-color:var(--danger)}
+.ai-inline-progress__text{color:var(--muted);white-space:nowrap;max-width:32ch;
+  overflow:hidden;text-overflow:ellipsis}
+
+/* ── Simulation run progress bar ──────────────────── */
+/* Continuous-fill bar shown next to actions-hint during a Monte Carlo run. */
+.sim-progress-bar{
+  display:block;height:6px;width:100%;max-width:320px;margin-top:.4rem;
+  background:var(--surface2);border:1px solid var(--border);border-radius:999px;
+  overflow:hidden;
+}
+.sim-progress-bar__fill{
+  display:block;height:100%;width:0%;background:var(--accent);
+  transition:width 200ms linear;
+}
+/* Indeterminate state: total work is unknown (a single agentic run), so a
+   moving stripe slides across the track instead of a percentage fill. */
+.sim-progress-bar--indeterminate .sim-progress-bar__fill{
+  width:35%;transition:none;
+  animation:sim-progress-indeterminate 1.2s ease-in-out infinite;
+}
+@keyframes sim-progress-indeterminate{
+  0%{transform:translateX(-110%)}
+  100%{transform:translateX(320%)}
+}
+
+/* ── Toast ────────────────────────────────────────── */
+#toast{position:fixed;bottom:1.75rem;right:1.75rem;background:var(--surface);
+  border:1px solid var(--border);border-radius:var(--radius);
+  padding:.7rem 1.1rem;font-size:.82rem;z-index:50;
+  animation:fadeUp .25s ease;pointer-events:none}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}}
+
+/* ── Settings page ────────────────────────────────── */
+.settings-section{margin-bottom:2rem}
+.settings-section-title{font-size:.9rem;font-weight:600;margin-bottom:.25rem}
+.settings-hint{color:var(--muted);font-size:.8rem;margin-bottom:.5rem}
+.settings-select-row{display:flex;align-items:center;gap:.5rem}
+.settings-status{font-size:.78rem;color:var(--muted)}
+.settings-field{
+  display:flex;
+  flex-direction:column;
+  gap:.35rem;
+}
+.settings-field span{
+  font-size:.74rem;
+  color:var(--muted);
+  font-weight:600;
+}
+.settings-field textarea{
+  width:100%;
+  min-height:140px;
+  resize:vertical;
+  background:var(--bg);
+  border:1px solid var(--border);
+  border-radius:8px;
+  color:var(--text);
+  font:inherit;
+  font-size:.82rem;
+  line-height:1.55;
+  padding:.7rem .8rem;
+}
+.settings-field textarea:focus{
+  outline:none;
+  border-color:var(--accent);
+  box-shadow:0 0 0 2px rgba(0,200,200,.12);
+}
+.settings-checkbox-row{
+  display:flex;
+  align-items:center;
+  gap:.55rem;
+  color:var(--text);
+  font-size:.82rem;
+  margin-top:.4rem;
+}
+.settings-checkbox-row input{
+  width:16px;
+  height:16px;
+  accent-color:var(--accent);
+}
+.settings-actions{
+  display:flex;
+  align-items:center;
+  gap:.75rem;
+  flex-wrap:wrap;
+}
+.settings-models-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:1.5rem;
+  margin-top:.75rem;
+}
+@media(max-width:640px){
+  .settings-models-grid{grid-template-columns:1fr}
+}
+.settings-model-label{
+  font-size:.78rem;
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:.05em;
+  color:var(--text);
+  margin-bottom:.35rem;
+}
+
+/* ── Agent accordion cards ────────────────────────── */
+.agent-card{
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  margin-bottom:.5rem;
+  background:var(--surface);
+  transition:border-color .18s;
+}
+.agent-card[open]{
+  border-color:rgba(0,200,200,.35);
+}
+.agent-card-summary{
+  display:flex;
+  align-items:center;
+  gap:.75rem;
+  padding:.7rem 1rem;
+  cursor:pointer;
+  user-select:none;
+  list-style:none;
+}
+.agent-card-summary::-webkit-details-marker{display:none}
+.agent-card-summary:focus-visible{
+  outline:none;
+  box-shadow:0 0 0 2px rgba(0,200,200,.18);
+  border-radius:6px;
+}
+.agent-badge{
+  width:22px;
+  height:22px;
+  border-radius:5px;
+  background:var(--surface2);
+  border:1px solid var(--border);
+  font-size:.68rem;
+  font-weight:800;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:var(--accent);
+  flex-shrink:0;
+  transition:background .18s,border-color .18s;
+}
+.agent-card[open] .agent-badge{
+  background:var(--accent-bg);
+  border-color:var(--accent);
+}
+.agent-card-label{
+  font-size:.82rem;
+  font-weight:600;
+  color:var(--text);
+}
+.agent-card-chevron{
+  margin-left:auto;
+  color:var(--muted);
+  font-size:.9rem;
+  line-height:1;
+  transition:transform .18s,color .18s;
+  display:inline-block;
+}
+.agent-card[open] .agent-card-chevron{
+  transform:rotate(90deg);
+  color:var(--accent);
+}
+.agent-card-body{
+  padding:.25rem 1rem 1rem;
+  display:flex;
+  flex-direction:column;
+  gap:.75rem;
+  border-top:1px solid var(--border);
+}
+.agent-card-body .settings-field input[type=text]{
+  width:100%;
+}
+
+/* ── Paged layout (horizontal slide) ──────────────── */
+/* Each page is absolutely positioned so only the *active* page contributes
+   to track height. JS sets --track-height to the active page's measured
+   offsetHeight, and `transition: height` animates the resize between pages. */
+.paged-layout{padding-right:var(--rail-width)}
+.page-viewport{overflow:hidden}
+.page-track{
+  position:relative;
+  height:var(--track-height,auto);
+  transition:height var(--page-transition);
+}
+.page{
+  position:absolute;
+  top:0;left:0;
+  width:100%;
+  transition:transform var(--page-transition);
+  will-change:transform;
+}
+.page[data-page="1"]{transform:translateX(0)}
+.page[data-page="2"]{transform:translateX(100%)}
+.page[data-page="3"]{transform:translateX(200%)}
+.page-track[data-current="2"] .page[data-page="1"]{transform:translateX(-100%)}
+.page-track[data-current="2"] .page[data-page="2"]{transform:translateX(0)}
+.page-track[data-current="2"] .page[data-page="3"]{transform:translateX(100%)}
+.page-track[data-current="3"] .page[data-page="1"]{transform:translateX(-200%)}
+.page-track[data-current="3"] .page[data-page="2"]{transform:translateX(-100%)}
+.page-track[data-current="3"] .page[data-page="3"]{transform:translateX(0)}
+
+.page-nav{
+  display:flex;align-items:center;justify-content:center;
+  margin:1.25rem auto 0;gap:.65rem;
+  padding:.3rem .5rem;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:999px;
+  width:max-content;
+  font-size:.78rem;
+}
+.page-nav .btn{
+  padding:.3rem .75rem;font-size:.78rem;
+  border-radius:999px;line-height:1;font-weight:600;
+}
+.page-nav .btn:disabled{opacity:.35;cursor:not-allowed}
+.page-dots{display:flex;gap:.4rem;align-items:center;padding:0 .35rem}
+.page-dot{
+  width:7px;height:7px;border-radius:50%;
+  background:var(--surface2);border:1px solid var(--border);
+  transition:background var(--page-transition),border-color var(--page-transition);
+}
+.page-dot.is-active{background:var(--accent);border-color:var(--accent)}
+
+/* ── AI drawer + agent rail ───────────────────────── */
+/* Rail and panel are independently absolute-positioned. Using flex here would
+   make the panel's translated-off-screen layout still reserve width and push
+   the rail away from the viewport's right edge. Absolute positioning keeps
+   the rail anchored at right:0 regardless of the panel's open/closed state. */
+.ai-drawer{
+  position:fixed;top:52px;right:0;bottom:0;
+  width:0;  /* children position themselves; aside is just an anchor */
+  z-index:20;
+  pointer-events:none;
+}
+.ai-drawer .agent-rail,
+.ai-drawer .ai-drawer-panel,
+.ai-drawer .ai-drawer-toggle{pointer-events:auto}
+
+/* Rail is a small floating tab against the right edge, vertically centered.
+   Height is content-driven — it grows symmetrically as agents spawn.
+   Capped at near-viewport so a runaway list scrolls inside the rail rather
+   than letting the top chips drift past the header. */
+.agent-rail{
+  position:absolute;
+  top:50%;right:0;
+  transform:translateY(-50%);
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-right:none;
+  border-radius:8px 0 0 8px;
+  padding:3px;
+  display:flex;flex-direction:column;
+  align-items:stretch;gap:3px;
+  box-shadow:-2px 0 8px rgba(0,0,0,.2);
+  max-height:calc(100vh - 100px);
+  overflow-y:auto;
+  scrollbar-width:thin;
+  transition:opacity .2s ease-out,transform var(--page-transition);
+}
+/* Hide rail when the drawer panel is expanded — panel takes over the edge. */
+.ai-drawer[data-state="open"] .agent-rail{
+  opacity:0;
+  pointer-events:none;
+  transform:translateY(-50%) translateX(8px);
+}
+.ai-drawer-toggle{
+  width:22px;height:22px;
+  background:transparent;border:none;
+  border-radius:3px;
+  color:var(--muted);cursor:pointer;
+  font-size:.78rem;line-height:1;
+  display:flex;align-items:center;justify-content:center;
+  transition:color .18s,background .18s;
+}
+.ai-drawer-toggle:hover{color:var(--accent);background:var(--surface2)}
+.ai-drawer[data-state="open"] .ai-drawer-toggle{color:var(--accent)}
+.agent-rail-title{
+  font-size:.5rem;font-weight:700;letter-spacing:.08em;
+  color:var(--accent);text-align:center;
+  text-transform:uppercase;line-height:1.1;
+  padding:2px 0 3px;
+  border-bottom:1px solid var(--border);
+  margin-bottom:2px;
+}
+
+/* Drawer panel header — visible only when expanded. */
+.ai-drawer-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:.25rem 0 .85rem;
+  margin-bottom:.85rem;
+  border-bottom:1px solid var(--border);
+  position:sticky;top:0;
+  background:var(--surface);
+  z-index:1;
+}
+.ai-drawer-header-title{
+  font-size:.95rem;font-weight:700;letter-spacing:.06em;
+  color:var(--accent);
+}
+.ai-drawer-header-title::before{
+  content:'';
+  display:inline-block;width:6px;height:6px;border-radius:50%;
+  background:var(--accent);margin-right:.55rem;
+  vertical-align:middle;
+  box-shadow:0 0 6px var(--accent);
+}
+.ai-drawer-header-close{
+  background:transparent;border:1px solid var(--border);
+  border-radius:4px;color:var(--muted);cursor:pointer;
+  width:26px;height:26px;font-size:.85rem;line-height:1;
+  display:flex;align-items:center;justify-content:center;
+  transition:color .18s,border-color .18s,background .18s;
+}
+.ai-drawer-header-close:hover{
+  color:var(--accent);border-color:var(--accent);
+  background:var(--accent-bg);
+}
+
+.ai-drawer .agent-statuses{
+  display:flex;flex-direction:column;
+  gap:2px;align-items:stretch;
+  width:auto;flex-wrap:nowrap;margin:0;
+}
+
+/* Single-letter rail chip. Full name lives in chip.title for hover.
+   Status color is applied to the letter itself; pulse is on the whole chip.
+   `min-width:0` is critical: the base .agent-status-chip rule sets
+   `min-width:180px` for its non-rail layout, which would otherwise force
+   every chip in the rail to be 180px wide regardless of `width:22px`. */
+.ai-drawer .agent-status-chip{
+  width:22px;min-width:0;
+  height:18px;min-height:0;
+  display:flex;align-items:center;justify-content:center;
+  background:transparent;border:none;border-radius:3px;
+  padding:0;gap:0;
+  font-family:var(--mono);
+  font-size:.72rem;font-weight:700;line-height:1;
+  color:var(--muted);
+  cursor:default;
+  transition:color .2s,background .2s;
+  animation:fadeRailChip .32s ease-out;
+}
+.ai-drawer .agent-status-chip:hover{background:var(--surface2)}
+.ai-drawer .agent-status-chip::after{content:attr(data-letter)}
+.ai-drawer .agent-status-chip .agent-status-name{display:none}
+.ai-drawer .agent-status-chip .agent-status-value{display:none}
+.ai-drawer .agent-status-chip.is-working{
+  color:var(--accent);
+  text-shadow:0 0 6px rgba(121,224,212,.6);
+  animation:fadeRailChip .32s ease-out, pulse 1.4s ease-in-out .32s infinite;
+}
+.ai-drawer .agent-status-chip.is-done{color:var(--success)}
+.ai-drawer .agent-status-chip.is-error{color:var(--danger)}
+
+@keyframes fadeRailChip{
+  from{opacity:0;transform:translateX(-4px)}
+  to{opacity:1;transform:translateX(0)}
+}
+
+/* ── Drawer-header status strip ──────────────────────────────────────────
+   Mirrors the rail's chip set in horizontal-pill form, visible whenever the
+   drawer panel itself is visible. Empty by default so it doesn't reserve
+   any space until a run starts.                                            */
+.agent-statuses-header{
+  display:flex;flex-direction:row;flex-wrap:wrap;
+  gap:.4rem;
+  padding:0 0 .85rem;
+  margin-bottom:.85rem;
+  border-bottom:1px solid var(--border);
+}
+.agent-statuses-header:empty{display:none}
+
+/* These selectors are deliberately one notch more specific than
+   `.ai-drawer .agent-status-chip` (the rail's 22x18 letter-glyph rule) so
+   they win the cascade and produce a wider, name+value pill. */
+.ai-drawer .agent-statuses-header .agent-status-chip{
+  width:auto;height:auto;min-height:0;min-width:0;
+  display:inline-flex;align-items:center;gap:.4rem;
+  padding:.18rem .55rem;
+  background:var(--surface2);
+  border:1px solid var(--border);
+  border-radius:999px;
+  font-family:var(--mono);
+  font-size:.7rem;font-weight:500;line-height:1.2;
+  color:var(--muted);
+  animation:none;
+}
+.ai-drawer .agent-statuses-header .agent-status-chip::after{content:none}
+.ai-drawer .agent-statuses-header .agent-status-chip .agent-status-name{
+  display:inline;color:var(--text);
+}
+.ai-drawer .agent-statuses-header .agent-status-chip .agent-status-value{
+  display:inline;font-weight:600;
+}
+.ai-drawer .agent-statuses-header .agent-status-chip.is-working{
+  color:var(--accent);border-color:var(--accent);
+  text-shadow:none;
+  animation:pulse 1.4s ease-in-out infinite;
+}
+.ai-drawer .agent-statuses-header .agent-status-chip.is-done{
+  color:var(--success);border-color:var(--success);
+}
+.ai-drawer .agent-statuses-header .agent-status-chip.is-error{
+  color:var(--danger);border-color:var(--danger);
+}
+
+/* Drawer panel — flush against the right edge when open. Rail hides behind it.
+   Closed: translated 100% own width to the right, fully off-screen. */
+.ai-drawer-panel{
+  position:absolute;top:0;bottom:0;right:0;
+  width:var(--drawer-width);
+  max-width:100vw;
+  background:var(--surface);
+  border-left:1px solid var(--border);
+  overflow-y:auto;overflow-x:hidden;
+  padding:.85rem 1.1rem 2rem;
+  transform:translateX(100%);
+  transition:transform var(--page-transition);
+  box-shadow:-12px 0 32px rgba(0,0,0,.35);
+  /* Flex column so the reasoning card can stretch to fill leftover vertical
+     space below the sticky header + agent-status strip. overflow-y:auto
+     above is kept as a fallback if content unexpectedly exceeds height. */
+  display:flex;
+  flex-direction:column;
+}
+/* Header + chip strip stay at their natural height. */
+.ai-drawer-panel .ai-drawer-header,
+.ai-drawer-panel .agent-statuses-header{flex:0 0 auto}
+
+/* Reasoning card claims remaining space and becomes its own flex column.
+   min-height:0 lets it shrink below intrinsic content height so the inner
+   reasoning-pre can own the scroll. */
+.ai-drawer-panel #reasoning-card{
+  flex:1 1 auto;
+  display:flex;
+  flex-direction:column;
+  min-height:0;
+}
+.ai-drawer-panel #reasoning-card-content{
+  flex:1 1 auto;
+  display:flex;
+  flex-direction:column;
+  min-height:0;
+}
+/* Inside the drawer only: lift the 380px cap and let reasoning-pre stretch. */
+.ai-drawer-panel .reasoning-pre{
+  flex:1 1 auto;
+  max-height:none;
+  min-height:0;
+}
+
+/* Wrap agent transcript tabs onto multiple rows instead of horizontal overflow. */
+.ai-drawer-panel .transcript-tabs{flex-wrap:wrap;flex:0 0 auto}
+.ai-drawer[data-state="open"] .ai-drawer-panel{transform:translateX(0)}
+
+/* Inside the drawer the relocated reasoning/results cards lose top margin */
+.ai-drawer-panel .card{margin-bottom:1rem;padding:1rem}
+.ai-drawer-panel .card:last-child{margin-bottom:0}
+/* Hide the redundant collapse chevrons on stream cards inside the drawer */
+.ai-drawer-panel .stream-label .card-collapse-btn{display:none}
+
+@media(max-width:900px){
+  .ai-drawer-panel{width:min(360px,90vw)}
+}
+
+/* ── Flash animation for cross-section navigation ─── */
+.task-card.flash-card {
+  box-shadow: 0 0 0 3px #22d3ee, 0 0 12px rgba(34, 211, 238, 0.5);
+  transition: box-shadow 200ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .task-card.flash-card {
+    transition: none;
+  }
+}
+
+.overview-flow-box.gateway-box {
+  border: 1px solid #22d3ee;
+  background: #0d3540;
+  color: #e2f8fd;
+  padding: 2px 6px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.overview-flow-box.gateway-box::before {
+  content: '◆ ';
+  color: #22d3ee;
+  margin-right: 2px;
+}
+
+.flow-task-box[data-card-id] {
+  cursor: pointer;
+}
+
+/* ── Agentic run narration ─────────────────────────── */
+.agentic-narration-section {
+  margin-top: 1rem;
+}
+.agentic-narration-header {
+  display: flex;
+  align-items: baseline;
+  gap: .5rem;
+  padding: .35rem 0;
+  user-select: none;
+}
+.agentic-narration-header h3 {
+  font-size: .82rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  color: var(--muted);
+  margin: 0;
+}
+.agentic-narration-body {
+  padding-left: 1.3rem;
+}
+
+/* ── Agentic decisions panel ───────────────────────── */
+.agentic-decisions-panel {
+  margin-top: 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-size: .85rem;
+}
+.agentic-decisions-panel > header {
+  display: flex;
+  align-items: baseline;
+  gap: .5rem;
+  padding: .6rem .9rem;
+  user-select: none;
+}
+.agentic-decisions-panel > header:hover {
+  background: var(--surface2);
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+.agentic-chevron {
+  color: var(--accent);
+  font-size: .8rem;
+  flex-shrink: 0;
+}
+.agentic-decisions-panel h3 {
+  font-size: .82rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+.agentic-summary {
+  color: var(--muted);
+  font-size: .8rem;
+}
+.agentic-truncation-note {
+  font-size: .75rem;
+  color: var(--warning);
+  margin-top: .15rem;
+  padding: 0 .9rem .4rem;
+}
+.agentic-table-wrap {
+  overflow-x: auto;
+  border-top: 1px solid var(--border);
+}
+.agentic-table-wrap table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .8rem;
+}
+.agentic-table-wrap th {
+  text-align: left;
+  padding: .35rem .7rem;
+  font-size: .72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  color: var(--muted);
+  border-bottom: 1px solid var(--border);
+}
+.agentic-table-wrap td {
+  padding: .3rem .7rem;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+  vertical-align: top;
+}
+.agentic-table-wrap tbody tr:last-child td {
+  border-bottom: none;
+}
+.agentic-table-wrap tbody tr:hover td {
+  background: var(--surface2);
+}
+
+/* ── Status dots — shared by header pills + database page status block. ── */
+.db-dot {
+  display: inline-block;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  margin-right: 0.4rem;
+  vertical-align: 0.05em;
+}
+.db-dot-ok   { background: var(--success); box-shadow: 0 0 6px rgba(74,222,128,0.55); }
+.db-dot-warn { background: var(--warning); box-shadow: 0 0 6px rgba(251,191,36,0.55); }
+.db-dot-err  { background: var(--danger);  box-shadow: 0 0 6px rgba(248,113,113,0.55); }
+
+/* ── Header health pills (Chroma + Ollama reachability) ── */
+/* <fieldset> used as the grouping element (not a form). Satisfies
+   SonarQube rule S6850 (no role="group" on generic elements) while
+   keeping group semantics via the visually-hidden <legend> child.
+   The default fieldset border/padding/margin are reset. */
+.health-pills {
+  display: inline-flex; gap: 0.35rem; align-items: center;
+  border: 0; padding: 0; margin: 0; min-inline-size: 0;
+}
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px;
+  padding: 0; margin: -1px; overflow: hidden;
+  clip: rect(0, 0, 0, 0); border: 0;
+}
+/* Each pill's host span owns the relative-position context so the panel
+   (a sibling of the button) can anchor to it via position: absolute. */
+[data-health-pill] { position: relative; display: inline-block; }
+.health-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.18rem 0.55rem;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 0.74rem;
+  color: var(--muted);
+  cursor: pointer;
+  user-select: none;
+  font-family: inherit;
+}
+.health-pill:hover { border-color: rgba(0,200,200,.4); color: var(--text); }
+.health-pill:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(0,200,200,.14);
+}
+.health-pill[aria-expanded="true"] { color: var(--text); border-color: var(--accent); }
+
+.health-pill__panel {
+  position: absolute;
+  top: calc(100% + 0.4rem);
+  right: 0;
+  min-width: 240px;
+  max-width: 360px;
+  padding: 0.65rem 0.8rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 6px 24px rgba(0,0,0,0.35);
+  font-size: 0.78rem;
+  color: var(--text);
+  z-index: 20;
+  text-align: left;
+  cursor: default;
+  /* Override .health-pill's user-select:none so URLs + error messages
+     can be copied out of the tooltip. */
+  user-select: text;
+}
+.health-pill__panel[hidden] { display: none; }
+.health-pill__row {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.2rem 0.6rem;
+  margin: 0 0 0.35rem 0;
+}
+.health-pill__row:last-child { margin-bottom: 0; }
+.health-pill__row dt { color: var(--muted); }
+.health-pill__row dd {
+  margin: 0;
+  word-break: break-all;
+  font-family: var(--mono);
+  font-size: 0.74rem;
+}
+.health-pill__note {
+  color: var(--warning);
+  margin-top: 0.4rem;
+  font-size: 0.75rem;
+}

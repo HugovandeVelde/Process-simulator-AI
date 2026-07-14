@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_1" targetNamespace="http://bpmn.io/schema/bpmn" exporter="bpmn-js (https://demo.bpmn.io)" exporterVersion="17.7.1">
+  <bpmn:collaboration id="Collaboration_1">
+    <bpmn:participant id="Participant_Customer" name="Customer" processRef="Process_Customer" />
+    <bpmn:participant id="Participant_MyShop" name="My Shop" processRef="Process_MyShop" />
+    <bpmn:messageFlow id="Flow_Message" sourceRef="Activity_PlaceOrder" targetRef="Activity_ProcessOrder" />
+  </bpmn:collaboration>
+  
+  <bpmn:process id="Process_Customer" isExecutable="false">
+    <bpmn:startEvent id="StartEvent_Customer">
+      <bpmn:outgoing>Flow_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="Activity_PlaceOrder" name="Place Order">
+      <bpmn:incoming>Flow_1</bpmn:incoming>
+    </bpmn:task>
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="StartEvent_Customer" targetRef="Activity_PlaceOrder" />
+  </bpmn:process>
+
+  <bpmn:process id="Process_MyShop" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_MyShop">
+      <bpmn:lane id="Lane_Sales" name="Sales Department">
+        <bpmn:flowNodeRef>Activity_ProcessOrder</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Activity_Refund</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_Refund</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Delivery" name="Delivery Department">
+        <bpmn:flowNodeRef>Activity_DeliverGoods</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_DeliverSuccess</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_ParallelSplit</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Activity_IssueReceipt</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Activity_CompleteOrder</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_ParallelJoin</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_Success</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:task id="Activity_ProcessOrder" name="Process Order">
+      <bpmn:outgoing>Flow_ToDeliver</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Activity_DeliverGoods" name="Deliver Goods">
+      <bpmn:incoming>Flow_ToDeliver</bpmn:incoming>
+      <bpmn:outgoing>Flow_CheckSuccess</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Gateway_DeliverSuccess" name="Deliver Success?">
+      <bpmn:incoming>Flow_CheckSuccess</bpmn:incoming>
+      <bpmn:outgoing>Flow_No</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Yes</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Activity_Refund" name="Refund">
+      <bpmn:incoming>Flow_No</bpmn:incoming>
+      <bpmn:outgoing>Flow_ToEndRefund</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="EndEvent_Refund">
+      <bpmn:incoming>Flow_ToEndRefund</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:parallelGateway id="Gateway_ParallelSplit">
+      <bpmn:incoming>Flow_Yes</bpmn:incoming>
+      <bpmn:outgoing>Flow_ToReceipt</bpmn:outgoing>
+      <bpmn:outgoing>Flow_ToComplete</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:task id="Activity_IssueReceipt" name="Issue Receipt">
+      <bpmn:incoming>Flow_ToReceipt</bpmn:incoming>
+      <bpmn:outgoing>Flow_Join1</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Activity_CompleteOrder" name="Complete Order">
+      <bpmn:incoming>Flow_ToComplete</bpmn:incoming>
+      <bpmn:outgoing>Flow_Join2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:parallelGateway id="Gateway_ParallelJoin">
+      <bpmn:incoming>Flow_Join1</bpmn:incoming>
+      <bpmn:incoming>Flow_Join2</bpmn:incoming>
+      <bpmn:outgoing>Flow_ToEndSuccess</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:endEvent id="EndEvent_Success">
+      <bpmn:incoming>Flow_ToEndSuccess</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_ToDeliver" sourceRef="Activity_ProcessOrder" targetRef="Activity_DeliverGoods" />
+    <bpmn:sequenceFlow id="Flow_CheckSuccess" sourceRef="Activity_DeliverGoods" targetRef="Gateway_DeliverSuccess" />
+    <bpmn:sequenceFlow id="Flow_No" name="No" sourceRef="Gateway_DeliverSuccess" targetRef="Activity_Refund" />
+    <bpmn:sequenceFlow id="Flow_Yes" name="Yes" sourceRef="Gateway_DeliverSuccess" targetRef="Gateway_ParallelSplit" />
+    <bpmn:sequenceFlow id="Flow_ToEndRefund" sourceRef="Activity_Refund" targetRef="EndEvent_Refund" />
+    <bpmn:sequenceFlow id="Flow_ToReceipt" sourceRef="Gateway_ParallelSplit" targetRef="Activity_IssueReceipt" />
+    <bpmn:sequenceFlow id="Flow_ToComplete" sourceRef="Gateway_ParallelSplit" targetRef="Activity_CompleteOrder" />
+    <bpmn:sequenceFlow id="Flow_Join1" sourceRef="Activity_IssueReceipt" targetRef="Gateway_ParallelJoin" />
+    <bpmn:sequenceFlow id="Flow_Join2" sourceRef="Activity_CompleteOrder" targetRef="Gateway_ParallelJoin" />
+    <bpmn:sequenceFlow id="Flow_ToEndSuccess" sourceRef="Gateway_ParallelJoin" targetRef="EndEvent_Success" />
+  </bpmn:process>
+
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Collaboration_1">
+      <bpmndi:BPMNShape id="Participant_Customer_di" bpmnElement="Participant_Customer" isHorizontal="true">
+        <dc:Bounds x="160" y="80" width="800" height="120" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="StartEvent_Customer_di" bpmnElement="StartEvent_Customer">
+        <dc:Bounds x="210" y="122" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_PlaceOrder_di" bpmnElement="Activity_PlaceOrder">
+        <dc:Bounds x="300" y="100" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Participant_MyShop_di" bpmnElement="Participant_MyShop" isHorizontal="true">
+        <dc:Bounds x="160" y="250" width="800" height="350" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Sales_di" bpmnElement="Lane_Sales" isHorizontal="true">
+        <dc:Bounds x="190" y="250" width="770" height="150" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Delivery_di" bpmnElement="Lane_Delivery" isHorizontal="true">
+        <dc:Bounds x="190" y="400" width="770" height="200" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_ProcessOrder_di" bpmnElement="Activity_ProcessOrder">
+        <dc:Bounds x="300" y="280" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_DeliverGoods_di" bpmnElement="Activity_DeliverGoods">
+        <dc:Bounds x="300" y="460" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_DeliverSuccess_di" bpmnElement="Gateway_DeliverSuccess" isMarkerVisible="true">
+        <dc:Bounds x="455" y="475" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="437" y="532" width="87" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_Refund_di" bpmnElement="Activity_Refund">
+        <dc:Bounds x="560" y="280" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_Refund_di" bpmnElement="EndEvent_Refund">
+        <dc:Bounds x="712" y="302" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_ParallelSplit_di" bpmnElement="Gateway_ParallelSplit">
+        <dc:Bounds x="585" y="475" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_IssueReceipt_di" bpmnElement="Activity_IssueReceipt">
+        <dc:Bounds x="680" y="420" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_CompleteOrder_di" bpmnElement="Activity_CompleteOrder">
+        <dc:Bounds x="680" y="510" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_ParallelJoin_di" bpmnElement="Gateway_ParallelJoin">
+        <dc:Bounds x="825" y="475" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_Success_di" bpmnElement="EndEvent_Success">
+        <dc:Bounds x="912" y="482" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_1_di" bpmnElement="Flow_1">
+        <di:waypoint x="246" y="140" />
+        <di:waypoint x="300" y="140" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Message_di" bpmnElement="Flow_Message">
+        <di:waypoint x="350" y="180" />
+        <di:waypoint x="350" y="280" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_ToDeliver_di" bpmnElement="Flow_ToDeliver">
+        <di:waypoint x="350" y="360" />
+        <di:waypoint x="350" y="460" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_CheckSuccess_di" bpmnElement="Flow_CheckSuccess">
+        <di:waypoint x="400" y="500" />
+        <di:waypoint x="455" y="500" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_No_di" bpmnElement="Flow_No">
+        <di:waypoint x="480" y="475" />
+        <di:waypoint x="480" y="320" />
+        <di:waypoint x="560" y="320" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="488" y="395" width="15" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Yes_di" bpmnElement="Flow_Yes">
+        <di:waypoint x="505" y="500" />
+        <di:waypoint x="585" y="500" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="536" y="482" width="18" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_ToEndRefund_di" bpmnElement="Flow_ToEndRefund">
+        <di:waypoint x="660" y="320" />
+        <di:waypoint x="712" y="320" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_ToReceipt_di" bpmnElement="Flow_ToReceipt">
+        <di:waypoint x="610" y="475" />
+        <di:waypoint x="610" y="460" />
+        <di:waypoint x="680" y="460" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_ToComplete_di" bpmnElement="Flow_ToComplete">
+        <di:waypoint x="610" y="525" />
+        <di:waypoint x="610" y="550" />
+        <di:waypoint x="680" y="550" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Join1_di" bpmnElement="Flow_Join1">
+        <di:waypoint x="780" y="460" />
+        <di:waypoint x="850" y="460" />
+        <di:waypoint x="850" y="475" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Join2_di" bpmnElement="Flow_Join2">
+        <di:waypoint x="780" y="550" />
+        <di:waypoint x="850" y="550" />
+        <di:waypoint x="850" y="525" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_ToEndSuccess_di" bpmnElement="Flow_ToEndSuccess">
+        <di:waypoint x="875" y="500" />
+        <di:waypoint x="912" y="500" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

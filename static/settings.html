@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings – Process Simulator</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+
+<header>
+  <div class="logo"><em>Process Simulator</em></div>
+  <div class="header-meta">
+    <fieldset class="health-pills">
+      <legend class="visually-hidden">Service status</legend>
+      <span data-health-pill="chroma"></span>
+      <span data-health-pill="ollama"></span>
+    </fieldset>
+    <div class="model-picker" id="model-picker">
+      <select class="model-picker-select" id="model-picker-select" aria-label="Active language model"></select>
+      <span class="model-picker-status hidden" id="model-picker-status"></span>
+    </div>
+    <a href="/" class="btn btn-ghost btn-xs">← Back</a>
+  </div>
+</header>
+
+<main style="padding:2rem;max-width:720px;margin:52px auto 0">
+  <h2 style="font-size:1.25rem;font-weight:600;margin-bottom:1.5rem">Settings</h2>
+
+  <div class="settings-section">
+    <h3 class="settings-section-title">Models</h3>
+    <p class="settings-hint">Configure the Ollama models used across the application.</p>
+    <div class="settings-models-grid">
+      <div>
+        <div class="settings-model-label">Language Model</div>
+        <p class="settings-hint">Chat, parameter generation, and reasoning. Also selectable from the header on all pages.</p>
+        <div class="settings-select-row">
+          <select class="model-picker-select" id="settings-inference-select" aria-label="Language model"></select>
+          <span class="settings-status" id="settings-inference-status"></span>
+        </div>
+      </div>
+      <div>
+        <div class="settings-model-label">Embedding</div>
+        <p class="settings-hint">ChromaDB vector embeddings. Optional — leave as None if not using ChromaDB.</p>
+        <div class="settings-select-row">
+          <select class="model-picker-select" id="settings-embedding-select" aria-label="Embedding model"></select>
+          <span class="settings-status" id="settings-embedding-status"></span>
+        </div>
+      </div>
+      <div>
+        <div class="settings-model-label">Embedding dimension</div>
+        <p class="settings-hint">
+          Vectors are truncated to this many dimensions. Raise it (up to the
+          model's native maximum) for higher fidelity, or lower it for a smaller
+          footprint. <strong>⚠ Changing this clears all stored learnings</strong>
+          (the ChromaDB collection is dropped and recreated at the new dimension).
+        </p>
+        <div class="settings-select-row">
+          <select class="model-picker-select" id="settings-embedding-dim-select" aria-label="Embedding dimension">
+            <!-- Options are populated dynamically: standard presets + a "Max (N)"
+                 shortcut bound to the active model's native dimension. -->
+          </select>
+          <button type="button" class="btn btn-primary btn-xs" id="settings-embedding-dim-apply" disabled>Apply</button>
+          <span class="settings-status" id="settings-embedding-dim-status"></span>
+        </div>
+        <p class="settings-hint" id="settings-embedding-dim-native"></p>
+        <p class="settings-hint" id="settings-embedding-dim-warning" style="display:none; color:var(--warning);"></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="settings-section">
+    <h3 class="settings-section-title">Analyser Pipeline</h3>
+    <p class="settings-hint">Diagram uploads use this pipeline to generate parser-compatible markdown before the normal simulation flow continues.</p>
+
+    <label class="settings-checkbox-row" style="margin-bottom:1rem">
+      <input type="checkbox" id="settings-analyser-parallel">
+      <span>Run the actors, structure, flow, and data analyst stages in parallel</span>
+    </label>
+
+    <details class="agent-card">
+      <summary class="agent-card-summary">
+        <span class="agent-badge">A</span>
+        <span class="agent-card-label">Actors</span>
+        <span class="agent-card-chevron">›</span>
+      </summary>
+      <div class="agent-card-body">
+        <label class="settings-field">
+          <span>Agent Name</span>
+          <input type="text" id="settings-actor-agent-name">
+        </label>
+        <label class="settings-field">
+          <span>Instructions</span>
+          <textarea id="settings-actor-agent-instructions" rows="7"></textarea>
+        </label>
+      </div>
+    </details>
+
+    <details class="agent-card">
+      <summary class="agent-card-summary">
+        <span class="agent-badge">S</span>
+        <span class="agent-card-label">Structure</span>
+        <span class="agent-card-chevron">›</span>
+      </summary>
+      <div class="agent-card-body">
+        <label class="settings-field">
+          <span>Agent Name</span>
+          <input type="text" id="settings-structure-agent-name">
+        </label>
+        <label class="settings-field">
+          <span>Instructions</span>
+          <textarea id="settings-structure-agent-instructions" rows="7"></textarea>
+        </label>
+      </div>
+    </details>
+
+    <details class="agent-card">
+      <summary class="agent-card-summary">
+        <span class="agent-badge">F</span>
+        <span class="agent-card-label">Flow</span>
+        <span class="agent-card-chevron">›</span>
+      </summary>
+      <div class="agent-card-body">
+        <label class="settings-field">
+          <span>Agent Name</span>
+          <input type="text" id="settings-flow-agent-name">
+        </label>
+        <label class="settings-field">
+          <span>Instructions</span>
+          <textarea id="settings-flow-agent-instructions" rows="7"></textarea>
+        </label>
+      </div>
+    </details>
+
+    <details class="agent-card">
+      <summary class="agent-card-summary">
+        <span class="agent-badge">D</span>
+        <span class="agent-card-label">Data</span>
+        <span class="agent-card-chevron">›</span>
+      </summary>
+      <div class="agent-card-body">
+        <label class="settings-field">
+          <span>Agent Name</span>
+          <input type="text" id="settings-data-agent-name">
+        </label>
+        <label class="settings-field">
+          <span>Instructions</span>
+          <textarea id="settings-data-agent-instructions" rows="7"></textarea>
+        </label>
+      </div>
+    </details>
+
+    <details class="agent-card">
+      <summary class="agent-card-summary">
+        <span class="agent-badge">R</span>
+        <span class="agent-card-label">Reporter</span>
+        <span class="agent-card-chevron">›</span>
+      </summary>
+      <div class="agent-card-body">
+        <label class="settings-field">
+          <span>Agent Name</span>
+          <input type="text" id="settings-reporter-agent-name">
+        </label>
+        <label class="settings-field">
+          <span>Instructions</span>
+          <textarea id="settings-reporter-agent-instructions" rows="7"></textarea>
+        </label>
+      </div>
+    </details>
+
+    <details class="agent-card">
+      <summary class="agent-card-summary">
+        <span class="agent-badge">T</span>
+        <span class="agent-card-label">Markdown Template</span>
+        <span class="agent-card-chevron">›</span>
+      </summary>
+      <div class="agent-card-body">
+        <label class="settings-field">
+          <span>Template</span>
+          <textarea id="settings-analyser-template" rows="16"></textarea>
+        </label>
+      </div>
+    </details>
+
+    <div class="settings-actions" style="margin-top:1rem">
+      <button class="btn btn-primary" id="settings-analyser-save" type="button">Save analyser settings</button>
+      <button class="btn btn-ghost" id="settings-analyser-reset" type="button">Reset defaults</button>
+      <span class="settings-status" id="settings-analyser-status"></span>
+    </div>
+  </div>
+
+  <div class="settings-section">
+    <h3 class="settings-section-title">Simulation Engine</h3>
+    <p class="settings-hint">Choose which engine runs Monte Carlo simulations.</p>
+    <label class="settings-checkbox-row" style="margin-bottom:.5rem;align-items:flex-start">
+      <input type="radio" name="sim-engine" id="sim-engine-des" value="des" style="margin-top:.15rem">
+      <span>
+        <strong>DES</strong> — Discrete-Event Simulation<br>
+        <span class="settings-hint" style="display:inline">Tasks are scheduled events processed by a global scheduler. Faster, fully deterministic, no AI dependency.</span>
+      </span>
+    </label>
+    <label class="settings-checkbox-row" style="align-items:flex-start">
+      <input type="radio" name="sim-engine" id="sim-engine-agentic" value="agentic" style="margin-top:.15rem">
+      <span>
+        <strong>Agentic</strong> — Agentic Simulation<br>
+        <span class="settings-hint" style="display:inline">An LLM makes the simulation's runtime decisions — gateway routing, task assignment, quality outcomes (issues and rework), and task-duration adjustments. Requires Ollama; degrades gracefully to deterministic fallbacks if unavailable.</span>
+      </span>
+    </label>
+    <div id="agentic-gateway-mode-row" class="setting-row" style="margin-left:1.5rem">
+      <label>
+        <input type="checkbox" id="agentic-gateway-mode-thinking" checked>
+        Use chain-of-thought reasoning for gateway decisions
+        <span class="setting-hint">
+          (slower, ~3.2s per gateway; turn off for ~12&times; speedup with snap decisions)
+        </span>
+      </label>
+    </div>
+    <div id="agentic-refusal-row" class="setting-row" style="margin-left:1.5rem">
+      <label>
+        <input type="checkbox" id="agentic-refusal-enabled">
+        Let actors refuse tasks under high queue/fatigue
+        <span class="setting-hint">(default off)</span>
+      </label>
+    </div>
+    <div id="agentic-pace-row" class="setting-row" style="margin-left:1.5rem">
+      <label>
+        <input type="checkbox" id="agentic-pace-enabled">
+        Let actors choose pace at fatigue/shift thresholds
+        <span class="setting-hint">(default off)</span>
+      </label>
+    </div>
+    <div id="agentic-narration-row" class="setting-row" style="margin-left:1.5rem">
+      <label>
+        <input type="checkbox" id="agentic-narration-enabled">
+        Generate an LLM summary of the run
+        <span class="setting-hint">(default off)</span>
+      </label>
+    </div>
+    <div id="agentic-cache-row" class="setting-row" style="margin-left:1.5rem">
+      <label>
+        <input type="checkbox" id="agentic-cache-enabled">
+        Use the decision cache
+        <span class="setting-hint">(default on — uncheck to make every decision a real LLM call: slow, but no cached replay)</span>
+      </label>
+    </div>
+    <div id="agentic-budget-row" class="setting-row" style="margin-left:1.5rem;margin-top:1rem;padding-top:.75rem;border-top:1px dashed var(--border-subtle,#444)">
+      <p class="setting-hint" style="margin:.25rem 0 .5rem">
+        <strong>LLM context &amp; output budgets</strong> &mdash; per-request overrides for
+        <code>num_ctx</code> and <code>num_predict</code>. Leave blank to use the server
+        defaults. <code>num_ctx</code> doubling doubles VRAM, so raising it past
+        the default needs ≥24 GB GPU with the embedding model also resident.
+      </p>
+      <label style="display:block;margin-bottom:.5rem">
+        Available VRAM (GB)
+        <input type="number" id="agentic-vram-gb" min="4" max="128" step="1"
+               style="width:6rem;margin-left:.5rem">
+        <span class="setting-hint" id="agentic-recommendation" style="margin-left:.75rem"></span>
+      </label>
+      <label style="display:block;margin-bottom:.25rem">
+        Context window (num_ctx)
+        <input type="number" id="agentic-num-ctx" min="1024" max="131072" step="1024"
+               placeholder="4096"
+               style="width:8rem;margin-left:.5rem">
+      </label>
+      <label style="display:block">
+        Think budget (num_predict, Mode B only)
+        <input type="number" id="agentic-think-budget" min="256" max="32768" step="256"
+               placeholder="4096"
+               style="width:8rem;margin-left:.5rem">
+      </label>
+    </div>
+    <div id="agentic-realism-row" class="setting-row" style="margin-left:1.5rem;margin-top:1rem;padding-top:.75rem;border-top:1px dashed var(--border-subtle,#444)">
+      <p class="setting-hint" style="margin:.25rem 0 .5rem">
+        <strong>Realism strength</strong> &mdash; scales how much the LLM's emergent-variable
+        decisions (quality outcomes, duration modulation) influence results.
+        0.0 = pure baseline (no LLM effect); 1.0 = full LLM judgment.
+      </p>
+      <label style="display:flex;align-items:center;gap:.5rem">
+        <span style="min-width:3rem;font-size:.85rem">0.0</span>
+        <input type="range" id="agentic-realism-strength"
+               min="0" max="1" step="0.05" value="0.5"
+               style="flex:1;max-width:220px">
+        <span style="min-width:3rem;font-size:.85rem">1.0</span>
+        <span id="agentic-realism-value" style="min-width:2.5rem;font-weight:600">0.50</span>
+      </label>
+    </div>
+  </div>
+
+  <div class="settings-section">
+    <h3 class="settings-section-title">Database</h3>
+    <p class="settings-hint">Inspect stored preferences, events, and ChromaDB status.</p>
+    <div class="settings-actions" style="margin-top:1rem">
+      <a class="btn btn-primary" href="/database">View database</a>
+    </div>
+  </div>
+</main>
+
+<div id="toast" class="hidden"></div>
+
+<script type="module" src="/static/settings.js?v=embedding-dim-2"></script>
+</body>
+</html>

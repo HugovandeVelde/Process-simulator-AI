@@ -1,0 +1,57 @@
+[workspace]
+members = ["crates/app", "crates/domain", "crates/adapters-llm", "crates/adapters-learning", "crates/engines"]
+resolver = "2"
+
+[workspace.package]
+edition = "2021"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[workspace.dependencies]
+# Async runtime
+tokio = { version = "1", features = ["full"] }
+
+# HTTP client with streaming support
+reqwest = { version = "0.13", features = ["json", "stream"] }
+
+# Read-only DOM XML parser for BPMN topology
+roxmltree = "0.20"
+
+# CLI argument parsing
+clap = { version = "4", features = ["derive"] }
+
+# Serialisation / deserialisation
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+# Date / time
+chrono = { version = "0.4", features = ["serde"] }
+
+# Async stream utilities
+futures-util = "0.3"
+
+# Ergonomic error handling
+anyhow = "1"
+
+# Web server
+axum = { version = "0.8", features = ["multipart"] }
+tower-http = { version = "0.6", features = ["cors", "fs"] }
+tokio-stream = { version = "0.1", features = ["sync"] }
+uuid = { version = "1.23.1", features = ["v4"] }
+chroma = "0.14.0"
+
+# Hashing — used for deterministic legacy event IDs during migration.
+sha2 = "0.10"
+
+# Dev dep
+tower = { version = "0.5", features = ["util"] }
+
+# Pre-declared for later stages:
+# - thiserror: domain crate uses it for ValidationGap variants
+# - futures: domain port traits use Stream
+# - arc-swap: app migrates config to lock-free
+# - tracing: adapter crate uses it for instrumentation
+thiserror = "1"
+futures = "0.3"
+arc-swap = "1"
+tracing = "0.1"

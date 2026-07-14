@@ -1,0 +1,30 @@
+[package]
+name = "simulator-domain"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+anyhow = { workspace = true }
+thiserror = { workspace = true }
+chrono = { workspace = true }
+uuid = { workspace = true }
+roxmltree = { workspace = true }
+# Direct pins (not workspace inheritance) because domain needs narrower
+# features than app: only tokio::sync primitives and futures::Stream, no
+# runtime or I/O. workspace = true would additively merge "full" into the
+# features list and pull infrastructure back into the domain dep graph.
+tokio = { version = "1", default-features = false, features = ["sync"] }
+futures = { version = "0.3", default-features = false, features = ["std"] }
+async-trait = "0.1"
+
+[features]
+default = []
+test-utils = []
+
+[dev-dependencies]
+serde_json = { workspace = true }
+tokio = { version = "1", features = ["rt", "macros"] }

@@ -1,0 +1,286 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_Company_Final" targetNamespace="http://bpmn.io/schema/bpmn" exporter="bpmn-js (https://demo.bpmn.io)" exporterVersion="18.12.0">
+  <bpmn:collaboration id="Collaboration_1">
+    <bpmn:participant id="Participant_1" name="XXX Company Business Process Diagram" processRef="Process_1" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_1" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_1">
+      <bpmn:lane id="Lane_Sales" name="Sales Department">
+        <bpmn:flowNodeRef>StartEvent_1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Activity_SalesContract</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_ContractReview</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Activity_ModifyContract</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Purchasing" name="Purchasing Department">
+        <bpmn:flowNodeRef>Activity_SpareParts</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Activity_PurchaseWarehouse</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Production" name="Production Department">
+        <bpmn:flowNodeRef>Activity_MaterialCollection</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Activity_ProductionAssembly</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_QualityInspection</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Activity_ProductStorage</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Finance" name="Finance Department">
+        <bpmn:flowNodeRef>Activity_FinancialAccounting</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Activity_FinancialStatements</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_1</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="StartEvent_1" name="Find potential customers">
+      <bpmn:outgoing>Flow_1</bpmn:outgoing>
+      <bpmn:outgoing>Flow_1ki73lf</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="Activity_SalesContract" name="Sales contract signing">
+      <bpmn:incoming>Flow_1</bpmn:incoming>
+      <bpmn:incoming>Flow_1ki73lf</bpmn:incoming>
+      <bpmn:outgoing>Flow_2</bpmn:outgoing>
+      <bpmn:outgoing>Flow_1383yyt</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Gateway_ContractReview" name="Contract review">
+      <bpmn:incoming>Flow_2</bpmn:incoming>
+      <bpmn:incoming>Flow_Loop_Modify</bpmn:incoming>
+      <bpmn:incoming>Flow_1383yyt</bpmn:incoming>
+      <bpmn:incoming>Flow_1f3mivb</bpmn:incoming>
+      <bpmn:outgoing>Flow_Review_No</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Review_Yes</bpmn:outgoing>
+      <bpmn:outgoing>Flow_10l0hwk</bpmn:outgoing>
+      <bpmn:outgoing>Flow_0ihzftp</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Activity_ModifyContract" name="Modify the contract">
+      <bpmn:incoming>Flow_Review_No</bpmn:incoming>
+      <bpmn:incoming>Flow_10l0hwk</bpmn:incoming>
+      <bpmn:outgoing>Flow_Loop_Modify</bpmn:outgoing>
+      <bpmn:outgoing>Flow_1f3mivb</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Activity_SpareParts" name="Spare parts procurement">
+      <bpmn:incoming>Flow_Review_Yes</bpmn:incoming>
+      <bpmn:incoming>Flow_0ihzftp</bpmn:incoming>
+      <bpmn:outgoing>Flow_3</bpmn:outgoing>
+      <bpmn:outgoing>Flow_021dkss</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Activity_PurchaseWarehouse" name="Purchase into warehouse">
+      <bpmn:incoming>Flow_3</bpmn:incoming>
+      <bpmn:incoming>Flow_021dkss</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_Material</bpmn:outgoing>
+      <bpmn:outgoing>Flow_To_Accounting_Warehouse</bpmn:outgoing>
+      <bpmn:outgoing>Flow_1by976u</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Activity_MaterialCollection" name="Production material collection">
+      <bpmn:incoming>Flow_To_Material</bpmn:incoming>
+      <bpmn:outgoing>Flow_4</bpmn:outgoing>
+      <bpmn:outgoing>Flow_1ulzvh2</bpmn:outgoing>
+      <bpmn:outgoing>Flow_1eeqx6s</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Activity_ProductionAssembly" name="Production assembly">
+      <bpmn:incoming>Flow_4</bpmn:incoming>
+      <bpmn:incoming>Flow_Remodel</bpmn:incoming>
+      <bpmn:incoming>Flow_1eeqx6s</bpmn:incoming>
+      <bpmn:outgoing>Flow_5</bpmn:outgoing>
+      <bpmn:outgoing>Flow_1a4fmzd</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Gateway_QualityInspection" name="Quality inspection">
+      <bpmn:incoming>Flow_5</bpmn:incoming>
+      <bpmn:incoming>Flow_1a4fmzd</bpmn:incoming>
+      <bpmn:outgoing>Flow_Insp_Yes</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Remodel</bpmn:outgoing>
+      <bpmn:outgoing>Flow_1ylcwem</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Activity_ProductStorage" name="Product storage">
+      <bpmn:incoming>Flow_Insp_Yes</bpmn:incoming>
+      <bpmn:incoming>Flow_1ylcwem</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_Accounting_Storage</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Activity_FinancialAccounting" name="Financial accounting">
+      <bpmn:incoming>Flow_To_Accounting_Warehouse</bpmn:incoming>
+      <bpmn:incoming>Flow_To_Accounting_Storage</bpmn:incoming>
+      <bpmn:incoming>Flow_1ulzvh2</bpmn:incoming>
+      <bpmn:incoming>Flow_1by976u</bpmn:incoming>
+      <bpmn:outgoing>Flow_6</bpmn:outgoing>
+      <bpmn:outgoing>Flow_0dah60p</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Activity_FinancialStatements" name="Financial statements">
+      <bpmn:incoming>Flow_6</bpmn:incoming>
+      <bpmn:incoming>Flow_0dah60p</bpmn:incoming>
+      <bpmn:outgoing>Flow_7</bpmn:outgoing>
+      <bpmn:outgoing>Flow_10n3wth</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="EndEvent_1" name="End">
+      <bpmn:incoming>Flow_7</bpmn:incoming>
+      <bpmn:incoming>Flow_10n3wth</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="StartEvent_1" targetRef="Activity_SalesContract" />
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Activity_SalesContract" targetRef="Gateway_ContractReview" />
+    <bpmn:sequenceFlow id="Flow_Review_No" name="No" sourceRef="Gateway_ContractReview" targetRef="Activity_ModifyContract" />
+    <bpmn:sequenceFlow id="Flow_Loop_Modify" sourceRef="Activity_ModifyContract" targetRef="Gateway_ContractReview" />
+    <bpmn:sequenceFlow id="Flow_Review_Yes" name="Yes" sourceRef="Gateway_ContractReview" targetRef="Activity_SpareParts" />
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="Activity_SpareParts" targetRef="Activity_PurchaseWarehouse" />
+    <bpmn:sequenceFlow id="Flow_To_Material" sourceRef="Activity_PurchaseWarehouse" targetRef="Activity_MaterialCollection" />
+    <bpmn:sequenceFlow id="Flow_To_Accounting_Warehouse" sourceRef="Activity_PurchaseWarehouse" targetRef="Activity_FinancialAccounting" />
+    <bpmn:sequenceFlow id="Flow_4" sourceRef="Activity_MaterialCollection" targetRef="Activity_ProductionAssembly" />
+    <bpmn:sequenceFlow id="Flow_5" sourceRef="Activity_ProductionAssembly" targetRef="Gateway_QualityInspection" />
+    <bpmn:sequenceFlow id="Flow_Remodel" name="remodel" sourceRef="Gateway_QualityInspection" targetRef="Activity_ProductionAssembly" />
+    <bpmn:sequenceFlow id="Flow_Insp_Yes" sourceRef="Gateway_QualityInspection" targetRef="Activity_ProductStorage" />
+    <bpmn:sequenceFlow id="Flow_To_Accounting_Storage" sourceRef="Activity_ProductStorage" targetRef="Activity_FinancialAccounting" />
+    <bpmn:sequenceFlow id="Flow_6" sourceRef="Activity_FinancialAccounting" targetRef="Activity_FinancialStatements" />
+    <bpmn:sequenceFlow id="Flow_7" sourceRef="Activity_FinancialStatements" targetRef="EndEvent_1" />
+    <bpmn:sequenceFlow id="Flow_1ki73lf" sourceRef="StartEvent_1" targetRef="Activity_SalesContract" />
+    <bpmn:sequenceFlow id="Flow_1383yyt" sourceRef="Activity_SalesContract" targetRef="Gateway_ContractReview" />
+    <bpmn:sequenceFlow id="Flow_10l0hwk" name="no" sourceRef="Gateway_ContractReview" targetRef="Activity_ModifyContract" />
+    <bpmn:sequenceFlow id="Flow_1f3mivb" sourceRef="Activity_ModifyContract" targetRef="Gateway_ContractReview" />
+    <bpmn:sequenceFlow id="Flow_0ihzftp" name="yes" sourceRef="Gateway_ContractReview" targetRef="Activity_SpareParts" />
+    <bpmn:sequenceFlow id="Flow_021dkss" sourceRef="Activity_SpareParts" targetRef="Activity_PurchaseWarehouse" />
+    <bpmn:sequenceFlow id="Flow_1ulzvh2" sourceRef="Activity_MaterialCollection" targetRef="Activity_FinancialAccounting" />
+    <bpmn:sequenceFlow id="Flow_1by976u" sourceRef="Activity_PurchaseWarehouse" targetRef="Activity_FinancialAccounting" />
+    <bpmn:sequenceFlow id="Flow_1eeqx6s" sourceRef="Activity_MaterialCollection" targetRef="Activity_ProductionAssembly" />
+    <bpmn:sequenceFlow id="Flow_1a4fmzd" sourceRef="Activity_ProductionAssembly" targetRef="Gateway_QualityInspection" />
+    <bpmn:sequenceFlow id="Flow_1ylcwem" sourceRef="Gateway_QualityInspection" targetRef="Activity_ProductStorage" />
+    <bpmn:sequenceFlow id="Flow_0dah60p" sourceRef="Activity_FinancialAccounting" targetRef="Activity_FinancialStatements" />
+    <bpmn:sequenceFlow id="Flow_10n3wth" sourceRef="Activity_FinancialStatements" targetRef="EndEvent_1" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Collaboration_1">
+      <bpmndi:BPMNShape id="Participant_1_di" bpmnElement="Participant_1" isHorizontal="true">
+        <dc:Bounds x="120" y="80" width="900" height="820" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Finance_di" bpmnElement="Lane_Finance" isHorizontal="true">
+        <dc:Bounds x="150" y="700" width="870" height="200" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Production_di" bpmnElement="Lane_Production" isHorizontal="true">
+        <dc:Bounds x="150" y="480" width="870" height="220" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Purchasing_di" bpmnElement="Lane_Purchasing" isHorizontal="true">
+        <dc:Bounds x="150" y="280" width="870" height="200" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Sales_di" bpmnElement="Lane_Sales" isHorizontal="true">
+        <dc:Bounds x="150" y="80" width="870" height="200" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="StartEvent_1_di" bpmnElement="StartEvent_1">
+        <dc:Bounds x="192" y="162" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_SalesContract_di" bpmnElement="Activity_SalesContract">
+        <dc:Bounds x="350" y="140" width="120" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_ContractReview_di" bpmnElement="Gateway_ContractReview" isMarkerVisible="true">
+        <dc:Bounds x="555" y="155" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_ModifyContract_di" bpmnElement="Activity_ModifyContract">
+        <dc:Bounds x="750" y="140" width="120" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_SpareParts_di" bpmnElement="Activity_SpareParts">
+        <dc:Bounds x="520" y="340" width="120" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_PurchaseWarehouse_di" bpmnElement="Activity_PurchaseWarehouse">
+        <dc:Bounds x="350" y="340" width="120" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_MaterialCollection_di" bpmnElement="Activity_MaterialCollection">
+        <dc:Bounds x="180" y="550" width="120" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_ProductionAssembly_di" bpmnElement="Activity_ProductionAssembly">
+        <dc:Bounds x="370" y="550" width="120" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_QualityInspection_di" bpmnElement="Gateway_QualityInspection" isMarkerVisible="true">
+        <dc:Bounds x="575" y="565" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_ProductStorage_di" bpmnElement="Activity_ProductStorage">
+        <dc:Bounds x="740" y="550" width="120" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_FinancialAccounting_di" bpmnElement="Activity_FinancialAccounting">
+        <dc:Bounds x="370" y="760" width="120" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_FinancialStatements_di" bpmnElement="Activity_FinancialStatements">
+        <dc:Bounds x="560" y="760" width="120" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_1_di" bpmnElement="EndEvent_1">
+        <dc:Bounds x="762" y="782" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_To_Material_di" bpmnElement="Flow_To_Material">
+        <di:waypoint x="350" y="380" />
+        <di:waypoint x="240" y="380" />
+        <di:waypoint x="240" y="550" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_Accounting_Warehouse_di" bpmnElement="Flow_To_Accounting_Warehouse">
+        <di:waypoint x="410" y="420" />
+        <di:waypoint x="410" y="760" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Remodel_di" bpmnElement="Flow_Remodel">
+        <di:waypoint x="600" y="565" />
+        <di:waypoint x="600" y="520" />
+        <di:waypoint x="430" y="520" />
+        <di:waypoint x="430" y="550" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_Accounting_Storage_di" bpmnElement="Flow_To_Accounting_Storage">
+        <di:waypoint x="800" y="630" />
+        <di:waypoint x="800" y="730" />
+        <di:waypoint x="460" y="730" />
+        <di:waypoint x="460" y="760" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1ki73lf_di" bpmnElement="Flow_1ki73lf">
+        <di:waypoint x="228" y="180" />
+        <di:waypoint x="350" y="180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1383yyt_di" bpmnElement="Flow_1383yyt">
+        <di:waypoint x="470" y="180" />
+        <di:waypoint x="555" y="180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_10l0hwk_di" bpmnElement="Flow_10l0hwk">
+        <di:waypoint x="605" y="180" />
+        <di:waypoint x="750" y="180" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="671" y="162" width="13" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1f3mivb_di" bpmnElement="Flow_1f3mivb">
+        <di:waypoint x="810" y="140" />
+        <di:waypoint x="810" y="110" />
+        <di:waypoint x="580" y="110" />
+        <di:waypoint x="580" y="155" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="686" y="92" width="18" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0ihzftp_di" bpmnElement="Flow_0ihzftp">
+        <di:waypoint x="580" y="205" />
+        <di:waypoint x="580" y="340" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="586" y="253" width="18" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_021dkss_di" bpmnElement="Flow_021dkss">
+        <di:waypoint x="520" y="380" />
+        <di:waypoint x="470" y="380" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1ulzvh2_di" bpmnElement="Flow_1ulzvh2">
+        <di:waypoint x="200" y="630" />
+        <di:waypoint x="200" y="820" />
+        <di:waypoint x="370" y="820" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1by976u_di" bpmnElement="Flow_1by976u">
+        <di:waypoint x="350" y="410" />
+        <di:waypoint x="330" y="420" />
+        <di:waypoint x="330" y="770" />
+        <di:waypoint x="370" y="770" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1eeqx6s_di" bpmnElement="Flow_1eeqx6s">
+        <di:waypoint x="300" y="590" />
+        <di:waypoint x="370" y="590" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1a4fmzd_di" bpmnElement="Flow_1a4fmzd">
+        <di:waypoint x="490" y="590" />
+        <di:waypoint x="575" y="590" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1ylcwem_di" bpmnElement="Flow_1ylcwem">
+        <di:waypoint x="625" y="590" />
+        <di:waypoint x="740" y="590" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0dah60p_di" bpmnElement="Flow_0dah60p">
+        <di:waypoint x="490" y="800" />
+        <di:waypoint x="560" y="800" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_10n3wth_di" bpmnElement="Flow_10n3wth">
+        <di:waypoint x="680" y="800" />
+        <di:waypoint x="762" y="800" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

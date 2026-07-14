@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Database – Process Simulator</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <style>
+    .db-hero {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .db-hero .card {
+      margin-bottom: 0;
+      padding: 1.1rem 1.25rem;
+    }
+
+    .db-section-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .db-section-grid .card { margin-bottom: 0; }
+
+    .db-dl {
+      display: grid;
+      grid-template-columns: max-content 1fr;
+      gap: 0.35rem 1rem;
+      font-size: 0.88rem;
+    }
+    .db-dl dt {
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .db-dl dd {
+      margin: 0;
+      word-break: break-all;
+      color: var(--text);
+    }
+
+    .db-section-title {
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 0.9rem;
+    }
+
+    .db-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+    .db-table th {
+      text-align: left;
+      padding: 0.45rem 0.6rem;
+      border-bottom: 1px solid var(--border);
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+      position: sticky;
+      top: 0;
+      background: var(--surface);
+    }
+    .db-table td {
+      padding: 0.45rem 0.6rem;
+      border-bottom: 1px solid rgba(53,82,100,0.45);
+      vertical-align: top;
+      word-break: break-word;
+    }
+    .db-table tbody tr.db-row { cursor: pointer; }
+    .db-table tbody tr.db-row:hover { background: rgba(121,224,212,0.04); }
+    .db-table tbody tr.db-row:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: -2px;
+    }
+    .db-table tbody tr.db-row:focus:not(:focus-visible) { outline: none; }
+    .db-table tbody tr.db-row-details td {
+      background: rgba(0,0,0,0.18);
+      padding: 0.75rem 0.6rem;
+      border-top: none;
+    }
+    .db-table tr.db-row-details { display: none; }
+    .db-table tr.db-row.is-open + tr.db-row-details { display: table-row; }
+    .db-table .db-ai-user {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      white-space: pre-wrap;
+    }
+    .db-table .db-ai     { color: var(--muted); }
+    .db-table .db-arrow  { color: var(--accent); margin: 0 0.35rem; }
+    .db-table .db-user   { color: var(--text); }
+    .db-table .db-num    { text-align: right; font-variant-numeric: tabular-nums; }
+
+    .db-bar-cell {
+      position: relative;
+      font-variant-numeric: tabular-nums;
+      min-width: 90px;
+    }
+    .db-bar {
+      position: absolute;
+      left: 0; bottom: 2px;
+      height: 3px;
+      background: var(--accent);
+      border-radius: 2px;
+      opacity: 0.75;
+    }
+
+    .db-overflow-x {
+      overflow-x: auto;
+      max-height: 640px;
+      overflow-y: auto;
+    }
+
+    .db-error-banner {
+      padding: 0.75rem 1rem;
+      background: rgba(248,113,113,0.08);
+      border: 1px solid rgba(248,113,113,0.35);
+      border-radius: var(--radius);
+      color: var(--danger);
+      font-size: 0.875rem;
+    }
+
+    .db-btn-danger {
+      background: rgba(248,113,113,0.1);
+      color: var(--danger);
+      border: 1px solid rgba(248,113,113,0.4);
+    }
+    .db-btn-danger:hover:not(:disabled) { background: rgba(248,113,113,0.2); }
+
+    .db-muted    { color: var(--muted); }
+    .db-mono     { font-family: var(--mono); font-size: 0.82rem; }
+    .db-relative { color: var(--muted); font-size: 0.78rem; margin-left: 0.4rem; }
+
+    .db-empty {
+      padding: 1rem;
+      color: var(--muted);
+      font-style: italic;
+      text-align: center;
+    }
+
+    .db-toolbar {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+      margin-bottom: 0.75rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .db-toolbar .spacer { flex: 1; }
+
+    /* ── Charts ───────────────────────────────────────── */
+    .db-chart { width: 100%; display: block; }
+    .db-chart .grid         { stroke: var(--border); stroke-width: 0.5; stroke-dasharray: 2,2; }
+    .db-chart .axis-label   { fill: var(--muted); font-size: 10px; }
+    .db-chart .bar          { fill: var(--accent); opacity: 0.8; transition: opacity 0.15s; }
+    .db-chart .bar:hover    { opacity: 1; }
+    .db-chart .baseline     { stroke: var(--border); stroke-width: 0.5; }
+    .db-chart-caption {
+      color: var(--muted);
+      font-size: 0.75rem;
+      margin-top: 0.5rem;
+    }
+
+    /* Horizontal ranking bars (HTML-based) */
+    .db-hbar {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.4rem;
+    }
+    .db-hbar-row {
+      display: grid;
+      grid-template-columns: minmax(140px, 1fr) minmax(60%, 2fr) max-content;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.82rem;
+    }
+    .db-hbar-label {
+      color: var(--text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .db-hbar-label .db-hbar-sublabel {
+      color: var(--muted);
+      font-size: 0.72rem;
+      margin-left: 0.3rem;
+    }
+    .db-hbar-track {
+      position: relative;
+      height: 8px;
+      background: rgba(53,82,100,0.35);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .db-hbar-fill {
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      background: var(--accent);
+      border-radius: 4px;
+      transition: width 0.3s ease-out;
+    }
+    .db-hbar-value {
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+      font-size: 0.82rem;
+      text-align: right;
+      min-width: 3ch;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo"><em>Process Simulator</em></div>
+  <div class="header-meta">
+    <fieldset class="health-pills">
+      <legend class="visually-hidden">Service status</legend>
+      <span data-health-pill="chroma"></span>
+      <span data-health-pill="ollama"></span>
+    </fieldset>
+    <a href="/settings" class="btn btn-ghost btn-xs">← Settings</a>
+    <a href="/" class="btn btn-ghost btn-xs">← Home</a>
+  </div>
+</header>
+
+<main>
+  <h2 style="font-size:1.25rem;font-weight:600;margin-bottom:1.5rem">Database</h2>
+
+  <!-- Hero summary strip -->
+  <div class="db-hero" id="db-hero">
+    <div class="card"><div class="stat-val" id="hero-events">–</div><div class="stat-lbl">Events</div></div>
+    <div class="card"><div class="stat-val" id="hero-prefs">–</div><div class="stat-lbl">Preferences</div></div>
+    <div class="card"><div class="stat-val" id="hero-corrections">–</div><div class="stat-lbl">Total corrections</div></div>
+    <div class="card"><div class="stat-val" id="hero-recent">–</div><div class="stat-lbl">Events · last 7 days</div></div>
+    <div class="card"><div class="stat-val" id="hero-status">–</div><div class="stat-lbl">ChromaDB</div></div>
+  </div>
+
+  <!-- ChromaDB connection (sole learning store post-Phase-6 cutover) -->
+  <div class="card">
+    <div class="db-section-title">ChromaDB</div>
+    <div id="db-chroma">Loading…</div>
+  </div>
+
+  <!-- Insights -->
+  <div class="card">
+    <div class="db-section-title">Insights</div>
+    <div id="db-insights">Loading…</div>
+  </div>
+
+  <!-- Activity over time (SVG bar chart) -->
+  <div class="card">
+    <div class="db-section-title">Activity · last 30 days</div>
+    <div id="db-chart-daily">Loading…</div>
+  </div>
+
+  <!-- Top entities + field-kind distribution side by side -->
+  <div class="db-section-grid">
+    <div class="card">
+      <div class="db-section-title">Top corrected entities</div>
+      <div id="db-chart-top-entities">Loading…</div>
+    </div>
+    <div class="card">
+      <div class="db-section-title">Corrections by field kind</div>
+      <div id="db-chart-field-kinds">Loading…</div>
+    </div>
+  </div>
+
+  <!-- Preferences -->
+  <div class="card">
+    <div class="db-section-title">Preferences · <span id="db-prefs-count">?</span></div>
+    <div class="db-toolbar">
+      <span>Aggregated per entity+field. Click a row for details.</span>
+    </div>
+    <div id="db-prefs">Loading…</div>
+  </div>
+
+  <!-- Events -->
+  <div class="card">
+    <div class="db-section-title">Events · <span id="db-events-count">?</span></div>
+    <div class="db-toolbar">
+      <span>Individual corrections, newest first. Click a row for reasoning and metadata.</span>
+      <span class="spacer"></span>
+      <button class="btn btn-ghost btn-xs" id="db-events-show-all" type="button">Show all</button>
+    </div>
+    <div id="db-events">Loading…</div>
+  </div>
+
+  <!-- Danger zone -->
+  <div class="card">
+    <div class="db-section-title" style="color: var(--danger)">Danger zone</div>
+    <p class="db-muted" style="font-size:0.85rem;margin:0 0 0.75rem">
+      Permanently delete every event and preference in ChromaDB. The legacy JSON store
+      (<span class="db-mono">~/.process-simulator/learnings.json</span>) is not affected.
+    </p>
+    <button class="btn btn-xs db-btn-danger" id="db-clear-btn" type="button" disabled>
+      Clear database
+    </button>
+    <span id="db-clear-status" class="db-muted" style="margin-left:0.6rem;font-size:0.8rem"></span>
+  </div>
+</main>
+
+<div id="toast" class="hidden"></div>
+
+<script type="module" src="/static/database.js"></script>
+</body>
+</html>

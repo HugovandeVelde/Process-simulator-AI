@@ -1,0 +1,23 @@
+[
+  {
+    "task_name": "Alpha",
+    "start_min": 0.0,
+    "duration_min": 5.0,
+    "finish_min": 5.0,
+    "loop_iteration": 1
+  },
+  {
+    "task_name": "Beta",
+    "start_min": 5.0,
+    "duration_min": 3.0,
+    "finish_min": 8.0,
+    "loop_iteration": 1
+  },
+  {
+    "task_name": "Gamma",
+    "start_min": 8.0,
+    "duration_min": 7.0,
+    "finish_min": 15.0,
+    "loop_iteration": 1
+  }
+]

@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Process Simulator</title>
+<link rel="stylesheet" href="/static/styles.css">
+
+<link rel="stylesheet" href="https://unpkg.com/bpmn-js@18.12.1/dist/assets/diagram-js.css" integrity="sha384-OBQqn5bi5zr4NEjAPdur9J86UbConCP8cJ/ztB0kN9xzRgQhfXG6OIwFyhc8klgB" crossorigin="anonymous">
+<link rel="stylesheet" href="https://unpkg.com/bpmn-js@18.12.1/dist/assets/bpmn-js.css" integrity="sha384-d5fPuJ8qoomhVwsLNT3CIO4Wr1Ur5kNIP6IkZ1c1m5deqBd43hlGyuXPeFUiuA0N" crossorigin="anonymous">
+<link rel="stylesheet" href="https://unpkg.com/bpmn-js@18.12.1/dist/assets/bpmn-font/css/bpmn-embedded.css" integrity="sha384-ijOXkuNXUCNgtx44AmGWdFd8myXyI3JBDEOUZnqQQ6B2TWkjl+kYe39QSnikx1vD" crossorigin="anonymous">
+<script src="https://unpkg.com/bpmn-js@18.12.1/dist/bpmn-navigated-viewer.development.js" integrity="sha384-rGkCkuv+Z1eXYU2VjpGa7pv8O8SYRoOBSExOvmqYbE1o4eTVIKb/SvcivHNdh3aC" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="header--home">
+  <div class="logo">Proof of concept of the<em> Process Simulator</em></div>
+  <div class="header-tagline">definitely not just a PoC</div>
+  <div class="header-meta">
+    <fieldset class="health-pills">
+      <legend class="visually-hidden">Service status</legend>
+      <span data-health-pill="chroma"></span>
+      <span data-health-pill="ollama"></span>
+    </fieldset>
+    <div class="model-picker" id="model-picker">
+      <select class="model-picker-select" id="model-picker-select" aria-label="Active Ollama model"></select>
+      <span class="model-picker-status hidden" id="model-picker-status"></span>
+    </div>
+    <button class="btn btn-ghost btn-xs" id="reset-btn" onclick="resetSimulatorApp()">Reset</button>
+    <a href="/settings" class="btn btn-ghost btn-xs">Settings</a>
+  </div>
+</header>
+
+<main class="paged-layout">
+
+  <div class="page-viewport">
+    <div class="page-track" id="page-track" data-current="1">
+      <section class="page" data-page="1">
+
+  <!-- Session-storage quota banner. Hidden by default; revealed from main.js
+       when a save attempt overflows sessionStorage. Sits above the upload
+       card so users see it immediately on page load if a prior degraded
+       save was found. -->
+  <output id="session-storage-warning" class="session-storage-warning hidden">
+    <span class="session-storage-warning__msg"></span>
+    <button type="button" class="session-storage-warning__close"
+        title="Dismiss" aria-label="Dismiss session storage warning"
+        onclick="document.getElementById('session-storage-warning').classList.add('hidden')">×</button>
+  </output>
+
+  <!-- ── Step 1: Upload ── -->
+  <div class="card" id="upload-card">
+    <button type="button" class="card-hd" onclick="toggleCard('upload-card')"
+        aria-expanded="true" aria-controls="upload-card-content" title="Collapse">
+      <span class="step">1</span>
+      <span class="card-title">Upload Process Files</span>
+      <span class="card-collapse-btn" aria-hidden="true">▾</span>
+    </button>
+
+    <div id="upload-card-content">
+      <div class="upload-grid">
+        <label class="drop-zone" id="dz-source" for="inp-source">
+          <div class="drop-zone-icon">📄</div>
+          <div style="font-size:.875rem;font-weight:600">Process Report or Diagram</div>
+          <div class="drop-zone-hint">Drop .md, .bpmn, .xml, .json, .yaml, or .yml</div>
+          <div class="drop-zone-name hidden" id="source-name"></div>
+        </label>
+      </div>
+
+      <input type="file" id="inp-source" accept=".md,.markdown,.xml,.bpmn,.json,.yaml,.yml">
+
+      <div class="upload-actions">
+        <button class="btn btn-primary" id="upload-btn" disabled onclick="doUpload()">
+          Analyze &amp; Continue →
+        </button>
+        <output id="upload-progress" class="ai-inline-progress" hidden>
+          <span class="ai-inline-progress__bar" id="upload-progress-bar">
+            <span class="ai-inline-progress__seg" data-phase="parser"></span>
+            <span class="ai-inline-progress__seg" data-phase="actors"></span>
+            <span class="ai-inline-progress__seg" data-phase="structure"></span>
+            <span class="ai-inline-progress__seg" data-phase="flow"></span>
+            <span class="ai-inline-progress__seg" data-phase="data"></span>
+            <span class="ai-inline-progress__seg" data-phase="reporter"></span>
+          </span>
+          <span class="ai-inline-progress__text" id="upload-progress-text">0 / 6 done</span>
+        </output>
+      </div>
+    </div>
+  </div>
+
+  <div class="card hidden" id="analysis-card">
+    <button type="button" class="card-hd" onclick="toggleCard('analysis-card')"
+        aria-expanded="true" aria-controls="analysis-card-content" title="Collapse">
+      <span class="step">2</span>
+      <span class="card-title">Analysis</span>
+      <span class="card-collapse-btn" aria-hidden="true">▾</span>
+    </button>
+    <div id="analysis-card-content">
+      <div class="results-body" id="analysis-body"></div>
+      <div class="results-actions hidden" id="analysis-actions">
+        <button class="btn btn-ghost" onclick="copyAnalysis()">📋 Copy</button>
+        <button class="btn btn-ghost" onclick="downloadAnalysis()">⬇ Download (.md)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── BPMN Diagram ── -->
+  <div class="card hidden" id="bpmn-card">
+    <button type="button" class="card-hd" onclick="toggleCard('bpmn-card')"
+        aria-expanded="true" aria-controls="bpmn-card-content" title="Collapse">
+      <span class="step">3</span>
+      <span class="card-title">BPMN Diagram</span>
+      <span class="card-collapse-btn" aria-hidden="true">▾</span>
+    </button>
+    <div id="bpmn-card-content">
+      <div class="bpmn-toolbar">
+        <button class="btn btn-ghost" type="button" onclick="fitBpmnDiagram()">Fit Diagram</button>
+        <span class="bpmn-status" id="bpmn-status">Showing uploaded BPMN flow</span>
+      </div>
+      <div id="bpmn-canvas"></div>
+    </div>
+  </div>
+
+      </section>
+      <section class="page" data-page="2">
+
+  <!-- ── Step 2: Parameters ── -->
+  <div class="card hidden" id="params-card">
+    <button type="button" class="card-hd" onclick="toggleCard('params-card')"
+        aria-expanded="true" aria-controls="params-card-content" title="Collapse">
+      <span class="step">4</span>
+      <span class="card-title">Simulation Parameters</span>
+      <span class="card-collapse-btn" aria-hidden="true">▾</span>
+    </button>
+
+    <div id="params-card-content">
+      <!-- Work Schedules -->
+      <div class="params-section">
+        <div class="section-lbl">Work Schedules</div>
+        <table class="param-table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Begin day</th>
+              <th>End day</th>
+              <th>Begin time (24h)</th>
+              <th>End time (24h)</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="tt-tbody"></tbody>
+        </table>
+        <button class="tbl-btn-add" onclick="addTimetable()">+ Add Timetable</button>
+      </div>
+
+      <!-- Resources -->
+      <div class="params-section">
+        <div style="display:flex;align-items:center;gap:.5rem;margin-bottom:.4rem">
+          <div class="section-lbl" style="margin-bottom:0">Resources</div>
+          <span id="resources-summary" class="section-summary"></span>
+          <button id="res-toggle-btn" class="task-collapse-btn" style="margin-left:0"
+              onclick="toggleResourcesSection()">▾</button>
+        </div>
+        <div id="resources-body">
+          <div class="table-scroll-x">
+            <table class="param-table resources-table">
+              <colgroup>
+                <col class="col-name">
+                <col class="col-count-dist">
+                <col class="col-cost-dist">
+                <col class="col-timetable">
+                <col class="col-actions">
+              </colgroup>
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Count Dist</th>
+                  <th>Cost Dist</th>
+                  <th>Timetable</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="res-tbody"></tbody>
+            </table>
+          </div>
+          <button class="tbl-btn-add" onclick="addResource()">+ Add Resource</button>
+        </div>
+      </div>
+
+      <!-- Process objects (tasks + gateways in flow order) -->
+      <div class="params-section">
+        <div style="display:flex;align-items:center;gap:.5rem;margin-bottom:.4rem">
+          <div class="section-lbl" style="margin-bottom:0">Process objects</div>
+          <button class="btn btn-ghost btn-xs" onclick="collapseAllTasks()">Collapse all</button>
+          <button class="btn btn-ghost btn-xs" onclick="expandAllTasks()">Expand all</button>
+        </div>
+        <div id="process-objects-section" class="task-list"></div>
+      </div>
+
+      <!-- General -->
+      <div class="params-section">
+        <div class="section-lbl">General</div>
+        <div class="general-row">
+        <div class="gen-group">
+          <label class="gen-lbl" for="gen-runs">Simulation runs</label>
+          <input type="number" id="gen-runs" value="10" min="1" max="1000000">
+        </div>
+        <div class="gen-group">
+          <label class="gen-lbl" for="gen-throughput">Throughput (units/hr)</label>
+          <input type="number" id="gen-throughput" value="5" min="1" oninput="saveThroughput(this.value,this)"
+              title="How many process instances start per hour on average. Controls how much concurrent load is placed on shared resources — a higher value means more overlap between runs and more contention for workers.">
+          <span class="gen-hint">Process instances started per hour. Drives resource contention between parallel runs.</span>
+        </div>
+      </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card hidden" id="overview-card">
+    <button type="button" class="card-hd" onclick="toggleCard('overview-card')"
+        aria-expanded="true" aria-controls="overview-card-content" title="Collapse">
+      <span class="step">5</span>
+      <span class="card-title">Live Overview</span>
+      <span class="card-collapse-btn" aria-hidden="true">▾</span>
+    </button>
+    <div id="overview-card-content">
+      <div class="overview-body" id="overview-body"></div>
+    </div>
+  </div>
+
+  <!-- ── Actions ── -->
+  <div class="actions-card hidden" id="actions-card">
+    <button class="btn btn-ai" id="ai-btn" onclick="doAiDecide()">
+      🤖 Let AI Decide
+    </button>
+    <output id="ai-decide-progress" class="ai-inline-progress" hidden>
+      <span class="ai-inline-progress__spinner" id="ai-decide-progress-spinner" aria-hidden="true"></span>
+      <span class="ai-inline-progress__text" id="ai-decide-progress-text"></span>
+    </output>
+    <button class="btn btn-primary" id="sim-btn" onclick="doSimulate()">
+      ▶ Run Simulation
+    </button>
+    <button class="btn btn-danger" id="sim-stop-btn" onclick="stopSimulation()" hidden>
+      ■ Stop
+    </button>
+    <span class="actions-hint" id="actions-hint">Set parameters manually or let the AI reason about realistic values.</span>
+  </div>
+
+  <!-- Placeholder shown when no model has been generated/uploaded yet. JS hides this once params-card becomes visible. -->
+  <div class="card" id="params-placeholder">
+    <div style="padding:1.5rem;text-align:center;color:var(--muted);font-size:.92rem">
+      Generate or upload a process model on page 1 to set simulation parameters here.
+    </div>
+  </div>
+
+      </section>
+
+      <section class="page" data-page="3">
+
+  <!-- ── Simulation Results stream ── -->
+  <div class="card hidden" id="results-card">
+    <button type="button" class="stream-label" onclick="toggleCard('results-card')"
+        aria-expanded="true" aria-controls="results-card-content" title="Collapse">
+      <span class="dot" id="sim-dot" style="display:none"></span>
+      <span>Simulation Results</span>
+      <span class="card-collapse-btn" aria-hidden="true">▾</span>
+    </button>
+    <div id="results-card-content">
+      <div class="results-body" id="results-body"></div>
+      <div class="results-actions hidden" id="results-actions">
+        <button class="btn btn-ghost" onclick="copyResults()">📋 Copy</button>
+        <button class="btn btn-ghost" onclick="exportRuns()">⬇ Export step-by-step (.txt)</button>
+        <button class="btn btn-ghost" onclick="doSimulate()">↺ Re-run</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Placeholder shown when no simulation has run yet. JS hides this once results-card becomes visible. -->
+  <div class="card" id="results-placeholder">
+    <div style="padding:1.5rem;text-align:center;color:var(--muted);font-size:.92rem">
+      Run a simulation on page 2 to see results here.
+    </div>
+  </div>
+
+      </section>
+    </div>
+  </div>
+
+  <nav class="page-nav" id="page-nav">
+    <button class="btn btn-ghost" id="page-prev" onclick="prevPage()" disabled>← Back</button>
+    <div class="page-dots" aria-hidden="true">
+      <span class="page-dot is-active" data-page="1"></span>
+      <span class="page-dot" data-page="2"></span>
+      <span class="page-dot" data-page="3"></span>
+    </div>
+    <button class="btn btn-primary" id="page-next" onclick="nextPage()">Next →</button>
+  </nav>
+
+</main>
+
+<aside class="ai-drawer" data-state="collapsed" id="ai-drawer">
+  <div class="agent-rail" id="agent-rail">
+    <div class="agent-rail-title" aria-hidden="true">AI<br>OUT</div>
+    <button class="ai-drawer-toggle" id="ai-drawer-toggle"
+            onclick="toggleAiDrawer()" aria-expanded="false"
+            aria-label="Show AI activity"
+            title="Show AI activity">⟨</button>
+    <div class="agent-statuses" id="agent-statuses"></div>
+  </div>
+
+  <div class="ai-drawer-panel" id="ai-drawer-panel" inert>
+    <div class="ai-drawer-header">
+      <span class="ai-drawer-header-title">AI Output</span>
+      <button class="ai-drawer-header-close" onclick="closeAiDrawer()" title="Close" aria-label="Close drawer">⟩</button>
+    </div>
+    <!-- Mirrors the rail's status chips so the user can still see which
+         agent is working when the drawer panel covers the rail. Rendered
+         in lockstep by simulation.js; hidden via :empty when no run is active. -->
+    <output class="agent-statuses-header" id="agent-statuses-header"
+            aria-live="polite" aria-label="Active AI agents"></output>
+
+  <!-- ── AI Reasoning stream ── -->
+  <div class="card hidden" id="reasoning-card">
+    <button type="button" class="stream-label" onclick="toggleCard('reasoning-card')"
+        aria-expanded="true" aria-controls="reasoning-card-content" title="Collapse">
+      <span class="dot" id="ai-dot" style="display:none"></span>
+      <span>AI Reasoning</span>
+      <span class="card-collapse-btn" aria-hidden="true">▾</span>
+    </button>
+    <div id="reasoning-card-content">
+      <div class="transcript-tabs hidden" id="transcript-tabs"></div>
+      <pre class="reasoning-pre" id="reasoning-pre"></pre>
+      <div class="reasoning-diagnostics hidden" id="reasoning-diagnostics"></div>
+    </div>
+  </div>
+
+  </div>
+</aside>
+
+<div id="toast" class="hidden"></div>
+
+<script type="module" src="/static/main.js?v=token-usage-1"></script>
+</body>
+</html>
